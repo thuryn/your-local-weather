@@ -2,10 +2,6 @@ package org.thosp.yourlocalweather
 
 import android.app.Activity
 import android.content.Intent
-import android.view.View
-import android.widget.Button
-import android.widget.ImageButton
-import android.widget.TextView
 import androidx.preference.PreferenceManager
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.tasks.OnFailureListener
@@ -17,127 +13,79 @@ import com.google.android.gms.wearable.Wearable
 import com.google.android.gms.wearable.WearableStatusCodes
 import org.thosp.yourlocalweather.utils.LogToFile.appendLog
 
-
 class WearActivityManagerImpl(private val activity: Activity) : WearActivityManager {
 
     private var TAG = "WearActivityManagerImpl"
 
     override fun checkWearables() {
-        Wearable.getNodeClient(activity).getConnectedNodes()
+        checkWearables(null)
+    }
+
+    override fun checkWearables(onShowBanner: ((WearBannerInfo) -> Unit)?) {
+        Wearable.getNodeClient(activity).connectedNodes
             .addOnSuccessListener(OnSuccessListener { nodes: MutableList<Node>? ->
                 val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
                 val promoShown = prefs.getBoolean("wearos_promo_shown", false)
-                // Načteme všechna ID zařízení, o kterých už víme
                 val knownNodes: MutableSet<String?> =
-                    HashSet<String?>(prefs.getStringSet("wearos_known_nodes", HashSet<String?>()))
+                    HashSet(prefs.getStringSet("wearos_known_nodes", emptySet()) ?: emptySet())
 
-                // PŘÍPAD 1: Žádné připojené zařízení
-                if (nodes!!.isEmpty()) {
+                if (nodes.isNullOrEmpty()) {
                     storeWearosPromo(activity, false, true, null)
                 } else {
                     Wearable.getCapabilityClient(activity)
                         .getCapability("your_local_weather_companion", CapabilityClient.FILTER_ALL)
                         .addOnSuccessListener(OnSuccessListener { capabilityInfo: CapabilityInfo? ->
-                            val installedNodes = capabilityInfo!!.getNodes()
+                            val installedNodes = capabilityInfo?.nodes ?: emptySet()
                             var shouldShowInstallBanner = false
                             var prefsChanged = false
 
                             for (node in nodes) {
                                 if (installedNodes.contains(node)) {
-                                    // Uživatel appku na hodinkách MÁ.
-                                    // Potichu si hodinky uložíme jako "známé", ať ho neotravujeme, když ji smaže.
-                                    if (!knownNodes.contains(node.getId())) {
-                                        knownNodes.add(node.getId())
+                                    if (!knownNodes.contains(node.id)) {
+                                        knownNodes.add(node.id)
                                         prefsChanged = true
                                     }
                                 } else {
-                                    // Uživatel appku na hodinkách NEMÁ.
-                                    // Ptali jsme se už na tyto konkrétní hodinky?
-                                    if (!knownNodes.contains(node.getId())) {
+                                    if (!knownNodes.contains(node.id)) {
                                         shouldShowInstallBanner = true
-                                        knownNodes.add(node.getId())
+                                        knownNodes.add(node.id)
                                         prefsChanged = true
                                     }
                                 }
                             }
 
-                            // Pokud jsme objevili nové hodinky bez aplikace, ukážeme banner
-                            if (shouldShowInstallBanner) {
-                                showWearOsBanner(
-                                    activity,
-                                    activity.getString(R.string.activity_main_wearos_without_app_title),
-                                    activity.getString(R.string.activity_main_wearos_without_app_message),
-                                    promoShown,
-                                    prefsChanged,
-                                    knownNodes
+                            if (shouldShowInstallBanner && onShowBanner != null) {
+                                val info = WearBannerInfo(
+                                    title = activity.getString(R.string.activity_main_wearos_without_app_title),
+                                    message = activity.getString(R.string.activity_main_wearos_without_app_message),
+                                    onMoreInfo = {
+                                        storeWearosPromo(activity, promoShown, prefsChanged, knownNodes)
+                                        val wearIntent = Intent()
+                                        wearIntent.setClassName(
+                                            activity,
+                                            "org.thosp.yourlocalweather.WearosActivity"
+                                        )
+                                        activity.startActivity(wearIntent)
+                                    },
+                                    onDismiss = {
+                                        storeWearosPromo(activity, promoShown, prefsChanged, knownNodes)
+                                    }
                                 )
+                                activity.runOnUiThread { onShowBanner(info) }
                             }
                         })
                 }
-            }).addOnFailureListener(OnFailureListener { exception: java.lang.Exception? ->
+            }).addOnFailureListener(OnFailureListener { exception: Exception? ->
                 if (exception is ApiException) {
-                    val apiException = exception as ApiException
-                    if (apiException.getStatusCode() == WearableStatusCodes.API_NOT_CONNECTED) {
-                        appendLog(
-                            activity,
-                            TAG,
-                            "Wearable API is not availablle on this device."
-                        )
+                    if (exception.statusCode == WearableStatusCodes.API_NOT_CONNECTED) {
+                        appendLog(activity, TAG, "Wearable API is not available on this device.")
                     } else {
-                        appendLog(
-                            activity,
-                            TAG,
-                            "Error looking for wearables",
-                            exception
-                        )
+                        appendLog(activity, TAG, "Error looking for wearables", exception)
                     }
                 } else {
-                    appendLog(
-                        activity,
-                        TAG,
-                        "Error looking for wearables",
-                        exception
-                    )
+                    appendLog(activity, TAG, "Error looking for wearables", exception)
                 }
-            }
-            )
-    }
-
-    // Metoda, která zviditelní náš nový neintruzivní Banner
-    private fun showWearOsBanner(
-        activity: Activity,
-        title: String?,
-        message: String?,
-        promoShown: Boolean,
-        prefsChanged: Boolean,
-        knownNodes: MutableSet<String?>?
-    ) {
-        activity.runOnUiThread(Runnable {
-            val bannerLayout: View? = activity.findViewById<View?>(R.id.wearos_banner_layout)
-            if (bannerLayout != null) {
-                val titleView = bannerLayout.findViewById<TextView?>(R.id.wearos_banner_title)
-                val messageView = bannerLayout.findViewById<TextView?>(R.id.wearos_banner_message)
-                val actionButton = bannerLayout.findViewById<Button?>(R.id.wearos_banner_action)
-                val closeButton = bannerLayout.findViewById<ImageButton?>(R.id.wearos_banner_close)
-                titleView.setText(title)
-                messageView.setText(message)
-                actionButton.setOnClickListener(View.OnClickListener { v: View? ->
-                    storeWearosPromo(activity, promoShown, prefsChanged, knownNodes)
-                    val wearIntent = Intent()
-                    wearIntent.setClassName(
-                        activity,
-                        "org.thosp.yourlocalweather.WearosActivity"
-                    )
-                    activity.startActivity(wearIntent)
-                    bannerLayout.setVisibility(View.GONE)
-                })
-                closeButton.setOnClickListener(View.OnClickListener { v: View? ->
-                    storeWearosPromo(activity, promoShown, prefsChanged, knownNodes)
-                    bannerLayout.setVisibility(View.GONE)
-                })
-                bannerLayout.setVisibility(View.VISIBLE)
-            }
-        })
+            })
     }
 
     private fun storeWearosPromo(
@@ -151,7 +99,6 @@ class WearActivityManagerImpl(private val activity: Activity) : WearActivityMana
         if (prefsChanged) {
             editor.putStringSet("wearos_known_nodes", knownNodes)
         }
-        // Pokud zjistíme, že má hodinky, už nikdy mu neukážeme obecné promo
         if (!promoShown) {
             editor.putBoolean("wearos_promo_shown", true)
         }

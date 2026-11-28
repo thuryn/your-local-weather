@@ -10,8 +10,8 @@ android {
         applicationId = "org.thosp.yourlocalweather"
         minSdk = 23
         targetSdk = 36
-        versionCode = 216
-        versionName = "6.7.0"
+        versionCode = 217
+        versionName = "7.0.0"
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
@@ -108,6 +108,16 @@ dependencies {
 // Shared Resources
     implementation project(':shared-resources')
     implementation 'androidx.core:core-ktx:1.15.0'
+
+// Jetpack Compose (Main App UI)
+    implementation platform('androidx.compose:compose-bom:2026.03.00')
+    implementation 'androidx.activity:activity-compose:1.13.0'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.ui:ui-graphics'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-extended'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
 
 // Jetpack Glance
     implementation 'androidx.glance:glance-appwidget:1.1.1'

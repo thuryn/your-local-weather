@@ -755,4 +755,37 @@
     <string name="main_screen_forecast_none" tools:ignore="MissingTranslation">Do not show</string>
     <string name="main_screen_forecast_above_details" tools:ignore="MissingTranslation">Show above current details</string>
     <string name="main_screen_forecast_replace_details" tools:ignore="MissingTranslation">Replace current details</string>
+    <!-- Modern UI labels -->
+    <string name="nav_tab_weather" tools:ignore="MissingTranslation">Weather</string>
+    <string name="nav_tab_forecast" tools:ignore="MissingTranslation">Forecast</string>
+    <string name="nav_tab_graphs" tools:ignore="MissingTranslation">Graphs</string>
+    <string name="nav_tab_locations" tools:ignore="MissingTranslation">Locations</string>
+    <string name="nav_tab_more" tools:ignore="MissingTranslation">More</string>
+    <string name="label_uv_index" tools:ignore="MissingTranslation">UV Index</string>
+    <string name="label_daylight" tools:ignore="MissingTranslation">Daylight</string>
+    <string name="label_current_conditions" tools:ignore="MissingTranslation">Current Conditions</string>
+    <string name="label_forecast_preview" tools:ignore="MissingTranslation">Upcoming Forecast</string>
+    <string name="label_see_all" tools:ignore="MissingTranslation">See all</string>
+    <string name="label_active_location" tools:ignore="MissingTranslation">Active</string>
+    <string name="label_add_location" tools:ignore="MissingTranslation">Add location</string>
+    <string name="label_locations_limit" tools:ignore="MissingTranslation">%1$d / %2$d active</string>
+    <string name="label_appearance" tools:ignore="MissingTranslation">Appearance</string>
+    <string name="label_no_forecast_data" tools:ignore="MissingTranslation">Loading forecast data…</string>
+    <string name="label_more_tools_title" tools:ignore="MissingTranslation">Tools &amp; Settings</string>
+    <string name="label_more_subtitle" tools:ignore="MissingTranslation">Configure preferences, watch sync, voice alerts &amp; help</string>
+    <string name="label_delete_location_confirm" tools:ignore="MissingTranslation">Delete this location?</string>
+    <string name="label_tap_to_switch_location" tools:ignore="MissingTranslation">Switch location</string>
+    <string name="label_wearos_subtitle" tools:ignore="MissingTranslation">Watch app, tiles &amp; complications</string>
+    <string name="label_help_subtitle" tools:ignore="MissingTranslation">How updates, widgets, sensors &amp; notifications work</string>
+    <string name="label_settings_subtitle" tools:ignore="MissingTranslation">Units, update periods, notifications, widgets &amp; backup</string>
+    <string name="label_voice_subtitle" tools:ignore="MissingTranslation">Spoken weather updates &amp; Bluetooth triggers</string>
+    <string name="label_about_subtitle" tools:ignore="MissingTranslation">Version, source code &amp; open-source licenses</string>
+    <string name="label_feedback_subtitle" tools:ignore="MissingTranslation">Send feedback or report an issue by email</string>
+    <string name="label_uv_low" tools:ignore="MissingTranslation">Low</string>
+    <string name="label_uv_moderate" tools:ignore="MissingTranslation">Moderate</string>
+    <string name="label_uv_high" tools:ignore="MissingTranslation">High</string>
+    <string name="label_uv_very_high" tools:ignore="MissingTranslation">Very High</string>
+    <string name="label_uv_extreme" tools:ignore="MissingTranslation">Extreme</string>
+    <string name="label_graph_filters" tools:ignore="MissingTranslation">Graph options</string>
+    <string name="label_auto_location_badge" tools:ignore="MissingTranslation">Auto GPS</string>
 </resources>

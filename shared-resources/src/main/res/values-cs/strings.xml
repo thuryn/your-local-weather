@@ -692,4 +692,37 @@
     <string name="graph_past_days_2" tools:ignore="MissingTranslation">2 dny</string>
     <string name="graph_past_days_3" tools:ignore="MissingTranslation">3 dny</string>
     <string name="graph_past_days_7" tools:ignore="MissingTranslation">7 dní</string>
+    <!-- Modern UI labels -->
+    <string name="nav_tab_weather" tools:ignore="MissingTranslation">Počasí</string>
+    <string name="nav_tab_forecast" tools:ignore="MissingTranslation">Předpověď</string>
+    <string name="nav_tab_graphs" tools:ignore="MissingTranslation">Grafy</string>
+    <string name="nav_tab_locations" tools:ignore="MissingTranslation">Místa</string>
+    <string name="nav_tab_more" tools:ignore="MissingTranslation">Více</string>
+    <string name="label_uv_index" tools:ignore="MissingTranslation">UV index</string>
+    <string name="label_daylight" tools:ignore="MissingTranslation">Sluneční svit</string>
+    <string name="label_current_conditions" tools:ignore="MissingTranslation">Aktuální podmínky</string>
+    <string name="label_forecast_preview" tools:ignore="MissingTranslation">Výhled počasí</string>
+    <string name="label_see_all" tools:ignore="MissingTranslation">Zobrazit vše</string>
+    <string name="label_active_location" tools:ignore="MissingTranslation">Aktivní</string>
+    <string name="label_add_location" tools:ignore="MissingTranslation">Přidat místo</string>
+    <string name="label_locations_limit" tools:ignore="MissingTranslation">%1$d / %2$d aktivních</string>
+    <string name="label_appearance" tools:ignore="MissingTranslation">Vzhled</string>
+    <string name="label_no_forecast_data" tools:ignore="MissingTranslation">Načítání dat předpovědi…</string>
+    <string name="label_more_tools_title" tools:ignore="MissingTranslation">Nástroje a nastavení</string>
+    <string name="label_more_subtitle" tools:ignore="MissingTranslation">Nastavení aplikace, hodinek, hlasu a nápověda</string>
+    <string name="label_delete_location_confirm" tools:ignore="MissingTranslation">Smazat tuto lokalitu?</string>
+    <string name="label_tap_to_switch_location" tools:ignore="MissingTranslation">Přepnout lokalitu</string>
+    <string name="label_wearos_subtitle" tools:ignore="MissingTranslation">Aplikace pro hodinky, dlaždice a komplikace</string>
+    <string name="label_help_subtitle" tools:ignore="MissingTranslation">Jak fungují aktualizace, widgety, senzory a oznámení</string>
+    <string name="label_settings_subtitle" tools:ignore="MissingTranslation">Jednotky, intervaly aktualizací, oznámení, widgety a záloha</string>
+    <string name="label_voice_subtitle" tools:ignore="MissingTranslation">Hlasové hlášení počasí a Bluetooth spouštěče</string>
+    <string name="label_about_subtitle" tools:ignore="MissingTranslation">Verze, zdrojový kód a open-source licence</string>
+    <string name="label_feedback_subtitle" tools:ignore="MissingTranslation">Pošlete zpětnou vazbu nebo nahlaste chybu e-mailem</string>
+    <string name="label_uv_low" tools:ignore="MissingTranslation">Nízký</string>
+    <string name="label_uv_moderate" tools:ignore="MissingTranslation">Střední</string>
+    <string name="label_uv_high" tools:ignore="MissingTranslation">Vysoký</string>
+    <string name="label_uv_very_high" tools:ignore="MissingTranslation">Velmi vysoký</string>
+    <string name="label_uv_extreme" tools:ignore="MissingTranslation">Extrémní</string>
+    <string name="label_graph_filters" tools:ignore="MissingTranslation">Možnosti grafů</string>
+    <string name="label_auto_location_badge" tools:ignore="MissingTranslation">Auto GPS</string>
 </resources>

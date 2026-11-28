@@ -1,29 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#009688</color>
-    <color name="textColorPrimary">#FFFFFF</color>
-    <color name="textColorHint">#d4d4d4</color>
-    <color name="colorAccent">#de454e</color>
-    <color name="windowBackground">#4db6ac</color>
-    <color name="swipe_red">#df5e65</color>
-    <color name="swipe_green">#42c25e</color>
-    <color name="swipe_blue">#4447da</color>
-    <color name="text_color">#302c2c</color>
-    <color name="settings_content_color">#000000</color>
-    <color name="divider_light">#ccc</color>
-    <color name="link_color">#0000FF</color>
-    <color name="min_temperature_color">#8484fa</color>
-    <color name="max_temperature_color">#fa8491</color>
-    <color name="my_text_primary">#212121</color>
+    <color name="colorPrimary">#1565D8</color>
+    <color name="textColorPrimary">#0F172A</color>
+    <color name="textColorHint">#64748B</color>
+    <color name="colorAccent">#0284C7</color>
+    <color name="windowBackground">#F2F6FC</color>
+    <color name="modern_surface">#FFFFFF</color>
+    <color name="modern_card">#FFFFFF</color>
+    <color name="modern_border">#D8E3F2</color>
+    <color name="modern_text_muted">#52647F</color>
+    <color name="modern_toolbar_bg">#FFFFFF</color>
+    <color name="modern_toolbar_text">#0F172A</color>
+    <color name="swipe_red">#E11D48</color>
+    <color name="swipe_green">#059669</color>
+    <color name="swipe_blue">#1565D8</color>
+    <color name="text_color">#0F172A</color>
+    <color name="settings_content_color">#0F172A</color>
+    <color name="divider_light">#D8E3F2</color>
+    <color name="link_color">#1565D8</color>
+    <color name="min_temperature_color">#0284C7</color>
+    <color name="max_temperature_color">#E15538</color>
+    <color name="my_text_primary">#0F172A</color>
 
+    <!-- Widget theme colors (untouched) -->
     <color name="widget_darkTheme_colorBackground">#fa202020</color>
     <color name="widget_darkTheme_textColorPrimary">#FFFFFF</color>
     <color name="widget_darkTheme_window_colorBackground">#009688</color>
-    
+
     <color name="widget_lightTheme_colorBackground">#f5e7e7e7</color>
     <color name="widget_lightTheme_textColorPrimary">#000000</color>
     <color name="widget_lightTheme_window_colorBackground">#009688</color>
-    
+
     <color name="widget_transparentTheme_colorBackground">#00e7e7e7</color>
     <color name="widget_transparentTheme_textColorPrimary">#FFFFFF</color>
     <color name="widget_transparentTheme_window_colorBackground">#00e7e7e7</color>

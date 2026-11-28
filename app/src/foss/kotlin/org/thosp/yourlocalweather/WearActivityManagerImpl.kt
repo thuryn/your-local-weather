@@ -6,4 +6,7 @@ class WearActivityManagerImpl(private val activity: Activity) : WearActivityMana
 
     override fun checkWearables() {
     }
+
+    override fun checkWearables(onShowBanner: ((WearBannerInfo) -> Unit)?) {
+    }
 }

@@ -5,11 +5,14 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
+import android.preference.PreferenceActivity;
 import android.view.MenuItem;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 import androidx.preference.Preference;
@@ -23,7 +26,11 @@ import org.thosp.yourlocalweather.utils.LanguageUtil;
 public class SettingsActivity extends AppCompatActivity implements
         PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
 
-    // 1. Deklarujeme vygenerovanou binding třídu
+    @SuppressWarnings("deprecation")
+    public static final String EXTRA_SHOW_FRAGMENT = PreferenceActivity.EXTRA_SHOW_FRAGMENT;
+    @SuppressWarnings("deprecation")
+    public static final String EXTRA_SHOW_FRAGMENT_TITLE = PreferenceActivity.EXTRA_SHOW_FRAGMENT_TITLE;
+
     private ActivitySettingsBinding binding;
 
     @Override
@@ -31,23 +38,54 @@ public class SettingsActivity extends AppCompatActivity implements
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
 
-        // 2. Inicializujeme View Binding
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // 3. Toolbar získáme přímo z bindingu bez findViewById
-        setSupportActionBar(binding.toolbar);
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
 
+        setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
         if (savedInstanceState == null) {
+            String extraFragment = getIntent().getStringExtra(PreferenceActivity.EXTRA_SHOW_FRAGMENT);
+            int extraTitleRes = getIntent().getIntExtra(PreferenceActivity.EXTRA_SHOW_FRAGMENT_TITLE, 0);
+            Fragment initialFragment;
+            if (extraFragment != null && !extraFragment.isEmpty()) {
+                try {
+                    initialFragment = getSupportFragmentManager().getFragmentFactory().instantiate(
+                            getClassLoader(),
+                            extraFragment);
+                } catch (Exception e) {
+                    initialFragment = new MainSettingsFragment();
+                }
+            } else {
+                initialFragment = new MainSettingsFragment();
+            }
+            if (extraTitleRes != 0) {
+                setTitle(extraTitleRes);
+            }
             getSupportFragmentManager()
                     .beginTransaction()
-                    .replace(binding.settingsContainer.getId(), new MainSettingsFragment())
+                    .replace(binding.settingsContainer.getId(), initialFragment)
                     .commit();
         }
+
+        getSupportFragmentManager().addOnBackStackChangedListener(() -> {
+            if (getSupportFragmentManager().getBackStackEntryCount() == 0) {
+                int extraTitleRes = getIntent().getIntExtra(PreferenceActivity.EXTRA_SHOW_FRAGMENT_TITLE, 0);
+                if (extraTitleRes != 0) {
+                    setTitle(extraTitleRes);
+                } else {
+                    setTitle(R.string.nav_menu_settings);
+                }
+            }
+        });
     }
 
     @Override
@@ -65,6 +103,10 @@ public class SettingsActivity extends AppCompatActivity implements
 
         fragment.setArguments(args);
 
+        if (pref.getTitle() != null) {
+            setTitle(pref.getTitle());
+        }
+
         getSupportFragmentManager().beginTransaction()
                 .replace(binding.settingsContainer.getId(), fragment)
                 .addToBackStack(null)
@@ -75,10 +117,9 @@ public class SettingsActivity extends AppCompatActivity implements
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                onBackPressed();
-                return true;
+        if (item.getItemId() == android.R.id.home) {
+            getOnBackPressedDispatcher().onBackPressed();
+            return true;
         }
         return super.onOptionsItemSelected(item);
     }
@@ -86,7 +127,6 @@ public class SettingsActivity extends AppCompatActivity implements
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // 4. Uvolníme referenci pro správné vyčištění paměti
         binding = null;
     }
 

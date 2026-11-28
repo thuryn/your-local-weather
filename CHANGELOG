@@ -1,3 +1,11 @@
+7.0.0
+Complete visual redesign of the main app in Jetpack Compose and Material 3.
+Unified bottom navigation bar (Weather, Forecast, Graphs, Locations, More).
+Added Dark and Light themes with instant switching in the More tab.
+Redesigned weather overview with wind compass, UV index badge, and daylight arc.
+Modernized forecast, graphs, locations, map search, Wear OS, onboarding, and help screens.
+Widgets and background services remain unchanged.
+
 6.7.0
 Added option to export and import app settings and saved locations to/from a JSON file.
 Added Android Adaptive Icon support for API 26+ and themed app icons.

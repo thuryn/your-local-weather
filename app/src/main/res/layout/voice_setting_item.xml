@@ -1,97 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:focusable="true"
     android:clickable="true"
     android:layout_margin="8dp"
-    android:background="?android:attr/selectableItemBackground">
+    app:cardBackgroundColor="@color/modern_card"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/modern_border"
+    app:strokeWidth="1dp">
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:padding="16dp">
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:padding="8dp">
+            android:paddingBottom="6dp">
             <TextView
                 android:id="@+id/voice_setting_id"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                tools:text="London"
-                android:fontFamily="sans-serif"
-                android:textSize="16sp"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textAppearance="?android:attr/textAppearanceListItem"/>
+                tools:text="Say:"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:textColor="@color/colorAccent" />
 
             <TextView
                 android:id="@+id/voice_setting_type"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif"
-                android:textSize="14sp"
-                android:layout_marginStart="20dp"
-                android:textAppearance="?android:attr/textAppearanceListItemSmall"
-                tools:text="GB"/>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="8dp">
-            <TextView
-                android:id="@+id/voice_setting_add_info_1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                tools:text="London"
-                android:fontFamily="sans-serif"
-                android:textSize="16sp"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textAppearance="?android:attr/textAppearanceListItem"/>
-
-            <TextView
-                android:id="@+id/voice_setting_add_info_2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif"
-                android:layout_marginStart="20dp"
-                android:textSize="14sp"
-                android:textAppearance="?android:attr/textAppearanceListItemSmall"
-                tools:text="GB"/>
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:layout_marginStart="10dp"
+                android:textColor="@color/my_text_primary"
+                tools:text="When weather is updated" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:padding="8dp">
-            <Button
+            android:paddingBottom="12dp">
+            <TextView
+                android:id="@+id/voice_setting_add_info_1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="07:30"
+                android:textSize="14sp"
+                android:textColor="@color/modern_text_muted" />
+
+            <TextView
+                android:id="@+id/voice_setting_add_info_2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:textSize="14sp"
+                android:textColor="@color/modern_text_muted"
+                tools:text="Mon, Tue" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/voice_setting_edit"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="EDIT"
-                android:backgroundTint="@color/swipe_blue"
-                android:fontFamily="sans-serif" />
+                android:textColor="@android:color/white"
+                app:backgroundTint="@color/colorPrimary"
+                app:cornerRadius="12dp" />
 
             <Space
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="match_parent" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/voice_setting_delete"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:backgroundTint="@color/swipe_red"
-                android:fontFamily="sans-serif"
-                android:text="@string/locations_delete_location"
-                tools:backgroundTint="@color/swipe_red" />
+                android:textColor="@color/swipe_red"
+                app:strokeColor="@color/swipe_red"
+                app:cornerRadius="12dp"
+                android:text="@string/locations_delete_location" />
         </LinearLayout>
     </LinearLayout>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>
