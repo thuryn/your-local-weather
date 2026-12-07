@@ -1,0 +1,1 @@
+Aplikacija prikazuje aktualno vrijeme i mjesto gdje god se nalaziš.
