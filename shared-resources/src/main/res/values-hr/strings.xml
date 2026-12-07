@@ -1,45 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="help_page_general_content" tools:ignore="MissingTranslation">Program određuje mjesto pomoću mobilne mreže (BTS), Wi-Fi mreže i ako one ne uspiju; GPS za prikaz lokalnog vremena, zauzvrat dobiva koordinate od Mozilline usluge za određivanje mjesta. Program treba barem: jednu osnovnu stanicu GSM mreže ili dvije dostupne wifi mreže ili bilo koju kombinaciju GSM i Wi-Fi mreža. Pomoću programčića na mobitelu ili tabletu na glavnom ekranu možeš vidjeti tvoje mjesto i trenutačno vrijeme. Mjesta se mogu aktualizirati u određena vremena (npr. svakih sat vremena) ili program može koristiti akcelerometar za otkrivanje kretanja koje odudara od određene udaljenosti. Kad se nosi u džepu, udaljenost se povećava brže. Aktualiziranje mjesta možeš isključiti – tada se aktualizira samo vrijeme. Program aktualizira mjesto i vrijeme u određenim intervalima. Na primjer, možeš postaviti vrijeme aktualiziranja na jedan sat. Vrijeme se aktualizira odmah nakon što je mjesto ili kad je ekran uključen – ali ne češće od jednom u roku od 15 minuta (i kada se vrijeme ne aktualizira u zadnjih 15 minuta). Te se informacije koriste za dobivanje koordinata mjesta od Mozilline usluge za određivanje mjesta. Progeram pokušava koristiti GPS kad mjesto nije dostupno putem mobilne mreže i Wi-Fi mreža. Koordinate mjesta koriste se za dobivanje adrese od Nominatim usluge. Adresa se koristi u programu ili u programčiću. Program koristi Open-Meteo (https://open-meteo.com) uslugu za dobivanje podataka o trenutačnom vremenu.</string>
-    <string name="help_page_3_content_hide_update_location_1" tools:ignore="MissingTranslation"> \u0020<b>Period aktualiziranja za mjesto (mjesto 0)</b> – možeš postaviti razdoblje za aktualiziranje mjesta 0 – mjesto 0 može aktualizirati mjesto pomoću staničnih i Wi-Fi mreža te pomoću GPS-a. Kad odabereš aktualiziranje <i>akcelerometrom</i>, program to koristi za otkrivanje kretanja. Iz toga se izračunava udaljenost. Kad se dosegne ograničenje udaljenosti te ako se nije aktualiziralo u zadnjih 15 minuta, mjesto i trenutačno vrijeme se aktualiziraju. Kad program ne može dohvatiti tvoje mjesto, u programčiću možeš vidjeti oznaku za nepoznato mjesto. Kad program nema stanje mjesta, pokušat će ponovo za 5 minuta. Aktualiziranje mjesta možeš odabrati i na osnovi vremenskih intervala u <b>Period aktualiziranja za vrijeme (mjesto 1, 2, 3, …)</b> – gdje možeš postaviti aktualiziranje vremena za ručno otkrivena mjesta.</string>
+    <string name="help_page_general_content" tools:ignore="MissingTranslation">Program određuje mjesto pomoću mobilne mreže (BTS), Wi-Fi mreže i ako one ne uspiju; GPS za prikaz lokalnog vremena, zauzvrat dobiva koordinate od Mozilline usluge za određivanje mjesta. Program treba barem: jednu osnovnu stanicu GSM mreže ili dvije dostupne wifi mreže ili bilo koju kombinaciju GSM i Wi-Fi mreža. Pomoću programčića na mobitelu ili tabletu na glavnom ekranu možeš vidjeti tvoje mjesto i trenutačno vrijeme. Mjesta se mogu aktualizirati u određena vremena (npr. svakih sat vremena) ili program može koristiti akcelerometar za otkrivanje kretanja koje odudara od određene udaljenosti. Kad se nosi u džepu, udaljenost se povećava brže. Aktualiziranje mjesta možeš isključiti – tada se aktualizira samo vrijeme. Program aktualizira mjesto i vrijeme u određenim intervalima. Na primjer, možeš postaviti vrijeme aktualiziranja na jedan sat. Vrijeme se aktualizira odmah nakon što je mjesto ili kad je ekran uključen – ali ne češće od jednom u roku od 15 minuta (i kada se vrijeme ne aktualizira u zadnjih 15 minuta). Te se informacije koriste za dobivanje koordinata mjesta od Mozilline usluge za određivanje mjesta. Aplikacija pokušava koristiti GPS kad mjesto nije dostupno putem mobilne mreže i Wi-Fi mreža. Koordinate mjesta koriste se za dobivanje adrese od Nominatim usluge. Adresa se koristi u aplikaciji ili widgetu. Aplikacija koristi Open-Meteo (https://open-meteo.com) uslugu za dobivanje podataka o trenutačnom vremenu.</string>
+    <string name="help_page_3_content_hide_update_location_1" tools:ignore="MissingTranslation"><b>Period aktualiziranja za mjesto (mjesto 0)</b> – možeš postaviti razdoblje za aktualiziranje mjesta 0 – mjesto 0 može aktualizirati mjesto pomoću staničnih i Wi-Fi mreža te pomoću GPS-a. Kad odabereš aktualiziranje <i>akcelerometrom</i>, aplikacija to koristi za otkrivanje kretanja. Iz toga se izračunava udaljenost. Kad se dosegne ograničenje udaljenosti te ako se nije aktualiziralo u zadnjih 15 minuta, mjesto i trenutačno vrijeme se aktualiziraju. Kada aplikacija ne može dohvatiti tvoje mjesto, u widgetu možeš vidjeti oznaku za nepoznato mjesto. Kada aplikacija nema stanje mjesta, pokušat će ponovo za 5 minuta. Aktualiziranje mjesta možeš odabrati i na osnovi vremenskih intervala u <b>Period aktualiziranja za vrijeme (mjesto 1, 2, 3, …)</b> – gdje možeš postaviti aktualiziranje vremena za ručno otkrivena mjesta.</string>
     <string name="update_period_regular_only" tools:ignore="MissingTranslation">Nakon redovitog aktualiziranja</string>
     <string name="preference_widget_title_update_auto_period" tools:ignore="MissingTranslation">Interval aktualiziranja za mjesto (mjesto 0)</string>
-    <string name="preference_widget_title_update_period" tools:ignore="MissingTranslation">Period aktualiziranja za vrijeme (mjesto 1, 2, 3, …)</string>
-    <string name="preference_display_update_location_source_info" tools:ignore="MissingTranslation">W – aktualizira se samo vrijeme
-\nL – aktualizira se samo mjesto
-\nG – aktualizira se mjesto koje je određeno GPS-om i vrijeme
-\nN – aktualizira se mjesto mreže i vrijeme
-\nNi – mjesto s mobilne mreže i aktualizirano vrijeme, mjesto koje je otkrila Mozillina usluga za određivanje mjesta
-\nB – pristup usluzi Open-Meteo je blokiran, pokušaj aktualizirati vrijeme kasnije
-\nE – token za pristup usluzi Open-Meteo je istekao. Za ponovni pristup instaliraj noviju verziju programa</string>
-    <string name="preference_display_update_value_info" tools:ignore="MissingTranslation">- – aktualizirat će se mjesto i/ili vrijeme
-\n. – mjesto nije dostupno, vrijeme se aktualizira na temelju zadnjeg mjesta
-\nW – aktualizira se samo vrijeme
-\nL – aktualizira se samo mjesto
-\nG – aktualizira se mjesto koje je određeno GPS-om i vrijeme
-\nN – aktualizira se mjesto mreže i vrijeme
-\nB – pristup usluzi Open-Meteo je blokiran, pokušaj aktualizirati vrijeme kasnije
-\nE – token za pristup usluzi Open-Meteo je istekao. Za ponovni pristup instaliraj noviju verziju programa</string>
+    <string name="preference_widget_title_update_period" tools:ignore="MissingTranslation">Interval aktualiziranja za vrijeme (mjesto 1, 2, 3, …)</string>
+    <string name="preference_display_update_location_source_info" tools:ignore="MissingTranslation">W – aktualizira se samo vrijeme \nL – aktualizira se samo mjesto \nG – aktualizira se mjesto koje je određeno GPS-om i vrijeme \nN – aktualizira se mjesto mreže i vrijeme \nNi – mjesto s mobilne mreže i aktualizirano vrijeme, mjesto koje je otkrila Mozillina usluga za određivanje mjesta \nB – pristup usluzi Open-Meteo je blokiran, pokušaj aktualizirati vrijeme kasnije \nE – token za pristup usluzi Open-Meteo je istekao. Za ponovni pristup instaliraj noviju verziju aplikacije</string>
+    <string name="preference_display_update_value_info" tools:ignore="MissingTranslation">- – aktualizirat će se mjesto i/ili vrijeme \n. – mjesto nije dostupno, vrijeme se aktualizira na temelju zadnjeg mjesta \nW – aktualizira se samo vrijeme \nL – aktualizira se samo mjesto \nG – aktualizira se mjesto koje je određeno GPS-om i vrijeme \nN – aktualizira se mjesto mreže i vrijeme \nB – pristup usluzi Open-Meteo je blokiran, pokušaj aktualizirati vrijeme kasnije \nE – token za pristup usluzi Open-Meteo je istekao. Za ponovni pristup instaliraj noviju verziju aplikacije</string>
     <string name="preference_display_update_title" tools:ignore="MissingTranslation">Sažetak aktualiziranja prikaza</string>
     <string name="location_geocoder_title" tools:ignore="MissingTranslation">Izvor mjesta i adrese</string>
     <string name="help_page_3_content_cache_locations_3" tools:ignore="MissingTranslation">Zadnjih nekoliko redaka predmemoriranih vrijednosti možeš vidjeti u odjeljku <b>Informacije o predmemoriji</b>. Također možeš vidjeti ukupni broj redaka.</string>
     <string name="help_page_3_content_cache_locations_2" tools:ignore="MissingTranslation">Predmemoriju adresa možeš izbrisati pomoću gumba <b>Izbriši predmemoriju</b>.</string>
-    <string name="help_page_3_content_cache_locations_1" tools:ignore="MissingTranslation">Pored opcije za spremanje mjesta u predmemoriju (potvrdni okvir) nalazi se postavka za <b>Starost predmemoriranih vrijednosti</b>. Svaka spremljena adresa ima vremensku oznaku. Kad je vremenska oznaka starija od postavljene vrijednosti u postavci „Starost predmemoriranih vrijednosti”, za aktualiziranje zapisa, program poziva Nominatim.</string>
-    <string name="help_page_3_content_cache_locations" tools:ignore="MissingTranslation">Za smanjivanje mrežnog prometa i ubrzavanje aktualiziranja mjesta, možeš uključiti opciju <b>Spremi mjesta u predmemoriju</b>. Ova predmemorija sprema geografske koordinate i adresu. Program mora pozvati uslugu prepoznavanja mreže bez obzira na ovu postavku. No pozivanje Nominatima za određivanje adrese odvija se samo kad se adresa ne nalazi u predmemoriji. Kad uključiš opciju „Spremi mjesta u predmemoriju”, posjećene adrese spremaju se u program. Podaci u predmemoriji ne šalju se izvan programa.</string>
-    <string name="help_page_3_content_notifications" tools:ignore="MissingTranslation"> \u0020<b>Obavijesti</b> 
-\nKad odabereš opciju za obavještavanje, program povremeno aktualizira trenutačno vrijeme. Tada se trenutačno vrijeme umeće u područje obavijesti. Možeš aktivirati i vibriranje – mobitel vibrira kad se vrijeme aktualizira.</string>
-    <string name="help_page_3_content_display" tools:ignore="MissingTranslation">Ovi skupovi opcija postavljaju <b>jezik</b>, <b>temu</b> glavnog programa te <b>skup ikona</b> koji se koristi u programu i programčićima.</string>
-    <string name="help_page_3_content_location_address_source_2" tools:ignore="MissingTranslation"> \u0020<b>Sustav</b> – Program dobiva mjesto i adresu pomoću sustavskih usluga u Androidu (obično s Googleovim uslugama određivanja mjesta).</string>
-    <string name="help_page_3_content_location_address_source_1" tools:ignore="MissingTranslation"> \u0020<b>Lokalni MLS i Nominatim</b> – Program dobiva podatke o mjestu i zemljopisne koordinate od Mozilline usluge određivanja mjesta. Nominatim usluge dohvaćaju adresu s tih koordinata. Doprinesi budućim poboljšanjima MLS-a instaliranjem programa Mozilla Stumbler (dostupno na https://play.google.com/store/apps/details?id=org.mozilla.mozstumbler). Dobij podatake o trenutačnim aktivnim i dostupnim osnovnim mrežnim stanicama s mobilne mreže davanjem dozvole za telefonski poziv. Wi-Fi mreže u tvom okrugu koriste se za preciznije pogađanje tvog mjesta.</string>
-    <string name="help_page_3_content_location_address_source" tools:ignore="MissingTranslation"> \u0020<b>Izvor mjesta i adrese</b> 
-\nMožeš odabrati odakle će program dobivati podatke o mjestu i adresi.</string>
-    <string name="help_page_3_content_hide_update_location_3" tools:ignore="MissingTranslation">Kad označiš <b>Uključi GPS po potrebi</b>, program će pokušati pronaći tvoje mjesto pomoću stanica ili WiFi mreža. Kad se mjesto ne može pronaći pomoću mrežnih usluga, za dobivanje podataka o mjestu program uključuje GPS za par sekundi.</string>
+    <string name="help_page_3_content_cache_locations_1" tools:ignore="MissingTranslation">Pored opcije za spremanje mjesta u predmemoriju (potvrdni okvir) nalazi se postavka za <b>Starost predmemoriranih vrijednosti</b>. Svaka spremljena adresa ima vremensku oznaku. Kad je vremenska oznaka starija od postavljene vrijednosti u postavci „Starost predmemoriranih vrijednosti”, za aktualiziranje zapisa, aplikacija poziva Nominatim.</string>
+    <string name="help_page_3_content_cache_locations" tools:ignore="MissingTranslation">Za smanjivanje mrežnog prometa i ubrzavanje aktualiziranja mjesta, možeš uključiti opciju <b>Spremi mjesta u predmemoriju</b>. Ova predmemorija sprema geografske koordinate i adresu. Aplikacija mora pozvati uslugu prepoznavanja mreže bez obzira na ovu postavku. No pozivanje Nominatima za određivanje adrese odvija se samo kad se adresa ne nalazi u predmemoriji. Kad uključiš opciju „Spremi mjesta u predmemoriju”, posjećene adrese spremaju se u aplikaciju. Podaci u predmemoriji ne šalju se izvan aplikacije.</string>
+    <string name="help_page_3_content_notifications" tools:ignore="MissingTranslation"><b>Obavijesti</b> \nKad odabereš opciju za obavještavanje, aplikacija povremeno aktualizira trenutačno vrijeme. Tada se trenutačno vrijeme umeće u područje obavijesti. Možeš aktivirati i vibriranje – mobitel vibrira kada se vrijeme aktualizira.</string>
+    <string name="help_page_3_content_display" tools:ignore="MissingTranslation">Ovi skupovi opcija postavljaju <b>jezik</b>, <b>temu</b> glavne aplikacije te <b>skup ikona</b> koji se koristi u aplikaciji i widgetima.</string>
+    <string name="help_page_3_content_location_address_source_2" tools:ignore="MissingTranslation"><b>Sustav</b> – Aplikacija dobiva mjesto i adresu pomoću sustavskih usluga u Androidu (obično s Googleovim uslugama određivanja mjesta).</string>
+    <string name="help_page_3_content_location_address_source_1" tools:ignore="MissingTranslation"><b>Lokalni MLS i Nominatim</b> – Aplikacija dobiva podatke o mjestu i zemljopisne koordinate od Mozilline usluge određivanja mjesta. Nominatim usluge dohvaćaju adresu s tih koordinata. Doprinesi budućim poboljšanjima MLS-a instaliranjem programa Mozilla Stumbler (dostupno na https://play.google.com/store/apps/details?id=org.mozilla.mozstumbler). Dobij podatake o trenutačnim aktivnim i dostupnim osnovnim mrežnim stanicama s mobilne mreže davanjem dozvole za telefonski poziv. Wi-Fi mreže u tvom okrugu koriste se za preciznije pogađanje tvog mjesta.</string>
+    <string name="help_page_3_content_location_address_source" tools:ignore="MissingTranslation"><b>Izvor mjesta i adrese</b> \nMožeš odabrati odakle će aplikacija dobivati podatke o mjestu i adresi.</string>
+    <string name="help_page_3_content_hide_update_location_3" tools:ignore="MissingTranslation">Kad označiš <b>Uključi GPS po potrebi</b>, aplikacija će pokušati pronaći tvoje mjesto pomoću stanica ili WiFi mreža. Kada se mjesto ne može pronaći pomoću mrežnih usluga, za dobivanje podataka o mjestu, aplikacija uključuje GPS za par sekundi.</string>
     <string name="help_page_3_content_hide_description" tools:ignore="MissingTranslation"> \u0020<b>Sakrij opis vremena</b> – skriva opis trenutačnog vremena. Trenutačno vrijeme možeš vidjeti samo kad promijeniš ikonu.</string>
     <string name="help_page_3_content_units" tools:ignore="MissingTranslation"> \u0020<b>Temperatura</b> – Odredi jedinicu za temperaturu, <b>Vjetar</b> – Odredi jedinicu za brzinu vjetra i <b>Tlak</b> – Odredi jedinicu tlaka. S ovim se opcijama vrijednosti ponovno izračunavaju.</string>
-    <string name="help_page_1_content_3" tools:ignore="MissingTranslation">Treći ekran sadrži prikaz vremenske prognoze pomoću dijagrama.</string>
+    <string name="help_page_1_content_3" tools:ignore="MissingTranslation">Treći ekran sadrži prikaz vremenske prognoze pomoću grafikona.</string>
     <string name="help_page_1_content_2" tools:ignore="MissingTranslation">Prognozu vremena možeš pronaći na sljedećem ekranu (odaberi sljedeći ekran u izborniku ili povuci prstom slijeva udesno). Vremenska prognoza se aktualizira pomoću gumba za aktualiziranje ili tijekom prelaska na ekran (ali ne više od jednog aktualiziranja na sat).</string>
-    <string name="help_page_1_content_1_2" tools:ignore="MissingTranslation">Pored gumba za aktualiziranje mjesta nalazi se gumb za upravljanje mjestima (ikona povećala). Možeš upravljati mjestima koja su dostupna u programu i u programčićima. Prema standardnim postavkama dostupno je jedno mjesto (Mjesto 0) – namijenjeno je za automatsko aktualiziranje mjesta. Gumb za aktiviranje/deaktiviranje možeš pronaći kad ovo mjesto pomakneš ulijevo. Mjesto možeš dodati i ručno. Kad pritisneš gumb +, možeš odabrati tvoje mjesto na karti. Mjesto možeš izbrisati pomoću gumba Izbriši – koji je dostupan, kad mjesto pomakneš ulijevo.</string>
-    <string name="help_page_1_content_1" tools:ignore="MissingTranslation">Glavni program sadrži pregled trenutačnog vremena. Vrijeme možeš aktualizirati pomoću gumba za aktualiziranje na ploči programa ili klizanjem prema dolje. Gumb za aktualiziranje mjesta možeš pronaći pored gumba za aktualiziranje vremena. Ovaj je gumb dostupan samo kad je aktivirano mjesto 0 (mjesto 0 je namijenjeno za automatsko aktualiziranje mjesta).</string>
+    <string name="help_page_1_content_1_2" tools:ignore="MissingTranslation">Pored gumba za aktualiziranje mjesta nalazi se gumb za upravljanje mjestima (ikona povećala). Možeš upravljati mjestima koja su dostupna u aplikaciji i widgetima. Prema standardnim postavkama dostupno je jedno mjesto (Mjesto 0) – namijenjeno je za automatsko aktualiziranje mjesta. Gumb za aktiviranje/deaktiviranje možeš pronaći kad ovo mjesto pomakneš ulijevo. Mjesto možeš dodati i ručno. Kad pritisneš gumb +, možeš odabrati tvoje mjesto na karti. Mjesto možeš izbrisati pomoću gumba Izbriši – koji je dostupan, kad mjesto pomakneš ulijevo.</string>
+    <string name="help_page_1_content_1" tools:ignore="MissingTranslation">Glavna aplikacija sadrži pregled trenutačnog vremena. Vrijeme možeš aktualizirati pomoću gumba za aktualiziranje na ploči aplikacije ili klizanjem prema dolje. Gumb za aktualiziranje mjesta možeš pronaći pored gumba za aktualiziranje vremena. Ovaj je gumb dostupan samo kad je aktivirano mjesto 0 (mjesto 0 je namijenjeno za automatsko aktualiziranje mjesta).</string>
     <string name="initial_guide_paragraph_3" tools:ignore="MissingTranslation">Možeš odabrati način određivanja mjeta – <i>Sustav</i> koristi Googleove usluge za dobivanje mjesta ovisno o mrežama (stanice i Wi-Fi mreže). Opcija <i>Lokalni MLS i Nominatim</i> koristi Mozillinu uslugu za dobivanje koordinata mjesta i Nominatim uslugu za dobivanje imena mjesta. Druga opcija zahtijeva dozvole za telefonski poziv, za dohvaćanje podataka o mobilnoj mreži. Preferirana opcija je unaprijed odabrana.</string>
     <string name="initial_guide_paragraph_5" tools:ignore="MissingTranslation">Neki mobiteli neispravno javljaju povezane stanice ako ekran nije uključen. Nedostatak preferirane opcije (s uključenim ekranom) je taj, što mobitel uključuje ekran za samo par sekundi. To ponešto utječe na vijek trajanja baterije. Pokreni program s uključenim ekranom i pokušaj ga isključiti. Zatim provjeri je li se mjesto aktualizira.</string>
     <string name="weather_condition_description_804" tools:ignore="MissingTranslation">naoblačeno</string>
@@ -145,10 +130,10 @@
     <string name="wind_direction_nothing" tools:ignore="MissingTranslation">Deaktivirano</string>
     <string name="widget_setting_location_show_location" tools:ignore="MissingTranslation">Pokaži mjesto u programčiću</string>
     <string name="widget_action_switch_location" tools:ignore="MissingTranslation">Zamijeni mjesto</string>
-    <string name="widget_action_graphs_screen" tools:ignore="MissingTranslation">Ekran za dijagrame</string>
-    <string name="widget_action_forecast_screen" tools:ignore="MissingTranslation">Ekran za vremensku prognozu</string>
+    <string name="widget_action_graphs_screen" tools:ignore="MissingTranslation">Ekran grafikona</string>
+    <string name="widget_action_forecast_screen" tools:ignore="MissingTranslation">Ekran vremenske prognoze</string>
     <string name="widget_action_main_screen" tools:ignore="MissingTranslation">Glavni ekran</string>
-    <string name="widget_setting_actions_graph_label" tools:ignore="MissingTranslation">Dijagram</string>
+    <string name="widget_setting_actions_graph_label" tools:ignore="MissingTranslation">Grafikon</string>
     <string name="widget_setting_actions_forecast_label" tools:ignore="MissingTranslation">Vremenska prognoza</string>
     <string name="widget_setting_actions_main_icon_label" tools:ignore="MissingTranslation">Ikona trenutačnog vremena</string>
     <string name="widget_setting_actions_city_label" tools:ignore="MissingTranslation">Oznaka grada</string>
@@ -158,7 +143,7 @@
     <string name="widget_action_settings_button" tools:ignore="MissingTranslation">Gumb za postavke programčića za radnje</string>
     <string name="widget_location_settings_button" tools:ignore="MissingTranslation">Gumb za postavke programčića za mjesto</string>
     <string name="widget_details_setting_button" tools:ignore="MissingTranslation">Gumb za postavke programčića za vremenske podatke</string>
-    <string name="widget_graph_settings_button" tools:ignore="MissingTranslation">Gumb za postavke programčića za dijagrame</string>
+    <string name="widget_graph_settings_button" tools:ignore="MissingTranslation">Gumb za postavke widgeta za grafikone</string>
     <string name="widget_refresh_button" tools:ignore="MissingTranslation">Gumb za aktualiziranje programčića</string>
     <string name="widget_weather_icon_description" tools:ignore="MissingTranslation">Ikona trenutačnog vremena</string>
     <string name="location_weather_update_status_location_from_last_location" tools:ignore="MissingTranslation">m</string>
@@ -192,12 +177,12 @@
     <string name="about_source_code_pref_title" tools:ignore="MissingTranslation">Izvorni kod</string>
     <string name="about_version_pref_title" tools:ignore="MissingTranslation">Verzija</string>
     <string name="preference_title_activity_about" tools:ignore="MissingTranslation">Informacije</string>
-    <string name="pref_title_tts_not_supported" tools:ignore="MissingTranslation">Tvoj TTS sustav (pretvaranje teksta u govor) ne podržava jezik tvog programa. Idi na opcije jezika navođenja u gornjem desnom kutu.</string>
-    <string name="pref_title_tts_presence" tools:ignore="MissingTranslation">Tvoj TTS sustav (pretvaranje teksta u govor) ne podržava jezik tvog programa. Odaberi jezik novođenja s popisa podržanih jezika.</string>
-    <string name="pref_title_tts_lang_app_default" tools:ignore="MissingTranslation">Jezikom programa</string>
-    <string name="pref_title_tts_app_general_info" tools:ignore="MissingTranslation">Program šalje tekstualne naredbe TTS sustavu (pretvaranje teksta u govor), koji ih pretvara u govor. Obično je standardno prisutan u sustavu. Ako nije ili ako instalirani TTS ne podržava tvoj željeni jezik, instaliraj ga iz trgovine aplikacija (na primjer: https://search.f-droid.org/\?q=TTS).</string>
+    <string name="pref_title_tts_not_supported" tools:ignore="MissingTranslation">Tvoj TTS sustav (pretvaranje teksta u govor) ne podržava jezičnu regiju tvoje aplikacije. Otvori „Postavke jezika glasovnih uputa” u gornjem desnom kutu.</string>
+    <string name="pref_title_tts_presence" tools:ignore="MissingTranslation">Tvoj TTS sustav (pretvaranje teksta u govor) ne podržava jezičnu regiju aplikacije. Odaberi jezik novođenja s popisa podržanih jezika.</string>
+    <string name="pref_title_tts_lang_app_default" tools:ignore="MissingTranslation">Po jezičnoj regiji aplikacije</string>
+    <string name="pref_title_tts_app_general_info" tools:ignore="MissingTranslation">Aplikacija šalje tekstualne naredbe TTS sustavu (pretvaranje teksta u govor), koji ih pretvara u govor. Obično je standardno prisutan u sustavu. Ako nije ili ako instalirani TTS ne podržava tvoj željeni jezik, instaliraj ga iz trgovine aplikacija (na primjer: https://search.f-droid.org/?q=TTS).</string>
     <string name="pref_title_tts_lang_select_locale" tools:ignore="MissingTranslation">Odabrani jezik za navođenje:</string>
-    <string name="pref_title_tts_lang_app_locale" tools:ignore="MissingTranslation">Jezik programa:</string>
+    <string name="pref_title_tts_lang_app_locale" tools:ignore="MissingTranslation">Jezična regija aplikacije:</string>
     <string name="pref_title_tts_what_to_say" tools:ignore="MissingTranslation">Što izgovoriti:</string>
     <string name="pref_title_tts_location_label" tools:ignore="MissingTranslation">Za mjesto:</string>
     <string name="pref_title_tts_enabled_devices" tools:ignore="MissingTranslation">Aktiviraj uređaj(e):</string>
@@ -269,7 +254,7 @@
     <string name="preference_widget_theme_title" tools:ignore="MissingTranslation">Tema programčića</string>
     <string name="preference_widget_use_geocoder" tools:ignore="MissingTranslation">Koristi geolokaciju za prikaz</string>
     <string name="preference_widget_show_controls" tools:ignore="MissingTranslation">Prikaži postavke na programčiću</string>
-    <string name="preference_widget_graphs_native_scale" tools:ignore="MissingTranslation">Prikaži dijagram u izvornoj razlučivosti (kad je dijagram premalen)</string>
+    <string name="preference_widget_graphs_native_scale" tools:ignore="MissingTranslation">Prikaži grafikon u izvornoj razlučivosti (kad je grafikon premalen)</string>
     <string name="preference_widget_show_labels" tools:ignore="MissingTranslation">Prikaži oznake u programčiću</string>
     <string name="preference_widget_update_location" tools:ignore="MissingTranslation">Aktualiziraj mjesto</string>
     <string name="preference_title_add_tts" tools:ignore="MissingTranslation">Postavke novog navođenja</string>
@@ -286,7 +271,7 @@
     <string name="notification_status_icon_temperature" tools:ignore="MissingTranslation">Temperatura</string>
     <string name="notification_status_icon_sun" tools:ignore="MissingTranslation">Ikona sunca</string>
     <string name="notification_on_lock_screen" tools:ignore="MissingTranslation">Pri zaključavanju ekrana</string>
-    <string name="notification_permanent" tools:ignore="MissingTranslation">Trajno</string>
+    <string name="notification_permanent" tools:ignore="MissingTranslation">Stalno</string>
     <string name="notification_when_updated" tools:ignore="MissingTranslation">Nakon aktualiziranja</string>
     <string name="pref_title_notification_presence" tools:ignore="MissingTranslation">Prikaz obavijesti</string>
     <string name="update_period_24hours" tools:ignore="MissingTranslation">24 sati</string>
@@ -350,14 +335,14 @@
     <string name="nav_menu_bitcoin_donation" tools:ignore="MissingTranslation">Doniraj bitcoin</string>
     <string name="nav_feedback" tools:ignore="MissingTranslation">Povratne informacije</string>
     <string name="nav_menu_settings" tools:ignore="MissingTranslation">Postavke</string>
-    <string name="nav_menu_graphs" tools:ignore="MissingTranslation">Dijagrami</string>
+    <string name="nav_menu_graphs" tools:ignore="MissingTranslation">Grafikoni</string>
     <string name="nav_menu_daily_forecast" tools:ignore="MissingTranslation">Dnevna prognoza</string>
     <string name="nav_menu_current_weather" tools:ignore="MissingTranslation">Trenutačno vrijeme</string>
     <string name="navigation_drawer_close" tools:ignore="MissingTranslation">Zatvori navigaciju</string>
     <string name="navigation_drawer_open" tools:ignore="MissingTranslation">Otvori navigaciju</string>
-    <string name="forecast_settings_graph_combined_show_legend" tools:ignore="MissingTranslation">Prikaži legendu u dijagramu</string>
-    <string name="forecast_settings_combined_values" tools:ignore="MissingTranslation">Podaci za združeni dijagram</string>
-    <string name="forecast_settings_visible_graphs" tools:ignore="MissingTranslation">Prikazani dijagrami</string>
+    <string name="forecast_settings_graph_combined_show_legend" tools:ignore="MissingTranslation">Prikaži legendu u grafikonu</string>
+    <string name="forecast_settings_combined_values" tools:ignore="MissingTranslation">Podaci za združeni grafikon</string>
+    <string name="forecast_settings_visible_graphs" tools:ignore="MissingTranslation">Grafikoni za prikazati</string>
     <string name="forecast_settings_graph_combined_pressure" tools:ignore="MissingTranslation">Tlak</string>
     <string name="forecast_settings_graph_combined_rain_snow" tools:ignore="MissingTranslation">Kiša/snijeg</string>
     <string name="forecast_settings_graph_combined_wind" tools:ignore="MissingTranslation">Vjetar</string>
@@ -385,7 +370,7 @@
     <string name="forecast_settings_columns" tools:ignore="MissingTranslation">Prikazani stupci</string>
     <string name="menu_forecast_column_settings" tools:ignore="MissingTranslation">Postavka stupaca</string>
     <string name="menu_forecast_type_settings" tools:ignore="MissingTranslation">Vrsta prognoze</string>
-    <string name="menu_action_graph_combined_settings" tools:ignore="MissingTranslation">Postavke združenog dijagrama</string>
+    <string name="menu_action_graph_combined_settings" tools:ignore="MissingTranslation">Postavke združenog grafikona</string>
     <string name="pref_title_temperature_type" tools:ignore="MissingTranslation">Pokaži temperaturu kao</string>
     <string name="appearance_only" tools:ignore="MissingTranslation">Samo osjetna vrijednost</string>
     <string name="measured_appearance_primary_appearance" tools:ignore="MissingTranslation">Oboje, primarno osjetna</string>
@@ -427,7 +412,7 @@
     <string name="tty_say_weather_forecast" tools:ignore="MissingTranslation">vremenska prognoza</string>
     <string name="tty_say_temp_min" tools:ignore="MissingTranslation">minimalna temperatura je %1$s pri %2$s</string>
     <string name="tty_say_temp_max" tools:ignore="MissingTranslation">maksimalna temperatura je %1$s pri %2$s</string>
-    <string name="menu_action_visible_graph_settings" tools:ignore="MissingTranslation">Postavke vidljivih dijagrama</string>
+    <string name="menu_action_visible_graph_settings" tools:ignore="MissingTranslation">Postavke vidljivih grafikona</string>
     <string name="menu_action_toggle_yaxis" tools:ignore="MissingTranslation">Uklj/Isklj os y</string>
     <string name="menu_action_toggle_values" tools:ignore="MissingTranslation">Uklj/Isklj vrijednosti</string>
     <string name="toolbar_menu_detect_location" tools:ignore="MissingTranslation">Otkrij mjesto</string>
@@ -437,11 +422,11 @@
     <string name="title_activity_locations" tools:ignore="MissingTranslation">Mjesta</string>
     <string name="title_activity_license" tools:ignore="MissingTranslation">Licenca za %s</string>
     <string name="label_activity_help" tools:ignore="MissingTranslation">Pomoć</string>
-    <string name="label_activity_graphs" tools:ignore="MissingTranslation">Vremenski dijagrami</string>
+    <string name="label_activity_graphs" tools:ignore="MissingTranslation">Grafikoni vremena</string>
     <string name="label_activity_weather_forecast" tools:ignore="MissingTranslation">Dnevna prognoza</string>
     <string name="label_activity_main" tools:ignore="MissingTranslation">Trenutačno vrijeme</string>
     <string name="title_activity_search" tools:ignore="MissingTranslation">Traži mjesto</string>
-    <string name="help_page_5_content" tools:ignore="MissingTranslation">Postoje opcije za aktiviranje otklanjanja grešaka u datoteci dnevnika. Ova je opcija korisna kad postoje problemi s programom.</string>
+    <string name="help_page_5_content" tools:ignore="MissingTranslation">Postoje opcije za aktiviranje otklanjanja grešaka u datoteci dnevnika. Ova je opcija korisna kada postoje problemi s aplikacijom.</string>
     <string name="help_page_5_title" tools:ignore="MissingTranslation">Opcije za otklanjanje grešaka</string>
     <string name="help_page_4_content_display_update_summary" tools:ignore="MissingTranslation">Kad se aktualizira mjesto i trenutačno vrijeme, u programčiću možeš vidjeti stanje aktualiziranja pored vremena aktualiziranja. Možeš odrediti što se prikazuje pomoću opcije <b>Prikaži sažetak aktualiziranja</b>. Objašnjenje najnaprednije opcije slijedi:</string>
     <string name="help_page_4_content_wake_up_strategy" tools:ignore="MissingTranslation"><b>Strategija buđenja</b> služi za prevladavanje loših implementacija usluga Android Aurora. Selecting <i>Bez buđenja</i> bi trebalo ispravno aktualizirati mjesto.
@@ -451,27 +436,23 @@
     <string name="help_page_4_content_show_labels_in_widget" tools:ignore="MissingTranslation">Kad aktiviraš <b>Prikaži oznake u programčiću</b>, umjesto ikona za vrijednosti vremenskih uvjeta možeš vidjeti oznake.</string>
     <string name="help_page_4_content" tools:ignore="MissingTranslation">Postavke programčića sadrže opcije konfiguracije za sve programčiće.</string>
     <string name="help_page_4_title" tools:ignore="MissingTranslation">Postavke programčića</string>
-    <string name="help_page_3_content" tools:ignore="MissingTranslation">Ove opcije djeluju na cijeli program.</string>
+    <string name="help_page_3_content" tools:ignore="MissingTranslation">Ove opcije djeluju na cijelu aplikaciju.</string>
     <string name="help_page_3_title" tools:ignore="MissingTranslation">Opće postavke</string>
-    <string name="help_page_2_content" tools:ignore="MissingTranslation">Program raspolaže s tri programčića koji sadrže neke uobičajene vrijednosti za trenutačno vrijeme (na primjer temperatura). Neke su vrijednosti jedinstvene za određeni programčić (na primjer zalazak sunca). U desnom uglu svakog programčića nalazi se vrijeme zadnjeg aktualiziranja. Možeš vidjeti što je aktualizirano od prošlog puta (kad je ova opcija aktivirana u izborniku postavki). Gumb za aktualiziranje možeš pronaći pored vremena zadnjeg aktualiziranja. Kad pritisneš ovaj gumb, vrijeme (i mjesto, kad je odabrana opcija za aktualiziranje mjesta) bezuvjetno se aktualizira. Zadnja opcija u programčićima služi za mijenjanje mjesta – kad pritisneš tekst trenutačnog mjesta, mjesto se mijenja u sljedeće mjesto.</string>
+    <string name="help_page_2_content" tools:ignore="MissingTranslation">Aplikacija raspolaže s tri widgeta koji sadrže neke uobičajene vrijednosti za trenutačno vrijeme (na primjer temperatura). Neke su vrijednosti jedinstvene za određeni programčić (na primjer zalazak sunca). U desnom uglu svakog programčića nalazi se vrijeme zadnjeg aktualiziranja. Možeš vidjeti što je aktualizirano od prošlog puta (kad je ova opcija aktivirana u izborniku postavki). Gumb za aktualiziranje možeš pronaći pored vremena zadnjeg aktualiziranja. Kad pritisneš ovaj gumb, vrijeme (i mjesto, kad je odabrana opcija za aktualiziranje mjesta) bezuvjetno se aktualizira. Zadnja opcija u programčićima služi za mijenjanje mjesta – kad pritisneš tekst trenutačnog mjesta, mjesto se mijenja u sljedeće mjesto.</string>
     <string name="help_page_2_title" tools:ignore="MissingTranslation">Programčići</string>
-    <string name="help_page_1_title" tools:ignore="MissingTranslation">Glavni program</string>
+    <string name="help_page_1_title" tools:ignore="MissingTranslation">Glavna aplikacija</string>
     <string name="help_page_general_title" tools:ignore="MissingTranslation">Opće</string>
-    <string name="initial_guide_paragraph_9" tools:ignore="MissingTranslation">Ovime završava vodič. Ostale postavke možeš pronaći u izborniku Postavke (na primjer jezik, jedinice itd.).
-\nSljedeći ekran objasnit će potrebne dozvole i dati mogućnost da ih zatražiš.
-\n
-\nUživaj u programu.</string>
+    <string name="initial_guide_paragraph_9" tools:ignore="MissingTranslation">Ovime završava vodič. Ostale postavke možeš pronaći u izborniku Postavke (na primjer jezik, jedinice itd.). \nSljedeći ekran će objasniti potrebne dozvole i dati mogućnost da ih zatražiš. \n \nUživaj u aplikaciji.</string>
     <string name="initial_guide_title_9" tools:ignore="MissingTranslation">Čestitamo</string>
     <string name="initial_guide_title_8" tools:ignore="MissingTranslation">Spremanje utvrđenih adresa u predmemoriju</string>
-    <string name="initial_guide_paragraph_7" tools:ignore="MissingTranslation">Upotreba podataka može se smanjiti spremanjem mjesta u predmemoriju. Mjesta se zatim spremaju u program. Ne šalju se niti se spremaju na bilo koja druga mjesta u mreži.</string>
+    <string name="initial_guide_paragraph_7" tools:ignore="MissingTranslation">Upotreba podataka može se smanjiti spremanjem mjesta u predmemoriju. Mjesta se zatim spremaju u aplikaciji. Ne šalju se niti se spremaju na bilo koja druga mjesta u mreži.</string>
     <string name="initial_guide_title_7" tools:ignore="MissingTranslation">Opcije za spremanje utvrđenih adresa u predmemoriju</string>
     <string name="initial_guide_title_6" tools:ignore="MissingTranslation">Strategija buđenja</string>
     <string name="initial_guide_title_5" tools:ignore="MissingTranslation">Opcije strategije buđenja</string>
     <string name="initial_guide_title_4" tools:ignore="MissingTranslation">Izvor mjesta i adrese</string>
     <string name="initial_guide_title_3" tools:ignore="MissingTranslation">Opcije izvora mjesta</string>
     <string name="initial_guide_title_2" tools:ignore="MissingTranslation">Postavke aktualiziranja mjesta</string>
-    <string name="initial_guide_paragraph_1" tools:ignore="MissingTranslation">Za prilagođavanje programa tvojim potrebama, u sljedećem koraku možeš odabrati strategiju aktualiziranja.
-\nUmjesto standardnog aktualiziranja prilikom promjene mjesta, možeš odabrati <i>Nemoj aktualizirati mjesto</i>.</string>
+    <string name="initial_guide_paragraph_1" tools:ignore="MissingTranslation">Za prilagođavanje aplikacije tvojim potrebama, u sljedećem koraku možeš odabrati strategiju aktualiziranja. \nUmjesto standardnog aktualiziranja prilikom promjene mjesta, možeš odabrati <i>Nemoj aktualizirati mjesto</i>.</string>
     <string name="initial_guide_title_1" tools:ignore="MissingTranslation">Vodič za početnu konfiguraciju</string>
     <string name="initial_guide_finish" tools:ignore="MissingTranslation">Završi</string>
     <string name="initial_guide_previous" tools:ignore="MissingTranslation">Natrag</string>
@@ -491,31 +472,31 @@
 \nVjetar: %4$s %5$s
 \nIzlazak sunca: %6$s
 \nZalazak sunca: %7$s</string>
-    <string name="share_weather_app_not_found" tools:ignore="MissingTranslation">Program za komuniciranje nije pronađen</string>
+    <string name="share_weather_app_not_found" tools:ignore="MissingTranslation">Aplikacija za komuniciranje nije pronađena</string>
     <string name="share_weather_title" tools:ignore="MissingTranslation">Dijeli vrijeme</string>
     <string name="subscription_is_wrong" tools:ignore="MissingTranslation">Tvoj Open-Meteo ApiKey nije registriran.</string>
-    <string name="subscription_expired" tools:ignore="MissingTranslation">Pristup je istekao. Nadogradi program.</string>
-    <string name="permissions_not_granted" tools:ignore="MissingTranslation">Dozvole još nisu dodijeljene – pritisni znak mjesta u programu</string>
+    <string name="subscription_expired" tools:ignore="MissingTranslation">Pristup je istekao. Nadogradi aplikaciju.</string>
+    <string name="permissions_not_granted" tools:ignore="MissingTranslation">Dozvole još nisu dodijeljene – pritisni znak mjesta u aplikaciji</string>
     <string name="location_not_found" tools:ignore="MissingTranslation">Mjesto nije pronađeno</string>
     <string name="load_progress" tools:ignore="MissingTranslation">Učitavanje …</string>
-    <string name="progressDialog_gps_locate" tools:ignore="MissingTranslation">Nađi trenutačno mjesto</string>
+    <string name="progressDialog_gps_locate" tools:ignore="MissingTranslation">Pronađi trenutačno mjesto</string>
     <string name="alertDialog_location_permission_negativeButton" tools:ignore="MissingTranslation">Odustani</string>
     <string name="alertDialog_location_permission_positiveButton_permissions" tools:ignore="MissingTranslation">Zatraži dozvole</string>
     <string name="alertDialog_location_permission_positiveButton_settings" tools:ignore="MissingTranslation">Postavke uređaja</string>
     <string name="alertDialog_location_permission_message_location_phone_permission" tools:ignore="MissingTranslation">Za aktualiziranje mjesta pomoću Wi-Fi i GSM mreža potrebne su dozvole za čitanje podataka s uređaja. Time se dohvaćaju podaci o osnovnim GSM stanicama s kojima je uređaj povezan.</string>
-    <string name="alertDialog_location_permission_message_location_network_permission" tools:ignore="MissingTranslation">Program treba dozvolu za aktualiziranje mjesta pomoću Wi-Fi i GSM mreža.</string>
-    <string name="alertDialog_location_permission_message_location_gps_permission" tools:ignore="MissingTranslation">Program treba dozvolu za aktualiziranje mjesta pomoću GPS-a.</string>
-    <string name="alertDialog_location_permission_message_location_phone_settings" tools:ignore="MissingTranslation">Program je postavljen na aktualiziranje mjesta. Za to je potreban pristup. Idi na postavke uređaja i uključi mjesto ili isključi programsko aktualiziranje mjesta.</string>
+    <string name="alertDialog_location_permission_message_location_network_permission" tools:ignore="MissingTranslation">Aplikacija treba dozvolu za aktualiziranje mjesta pomoću Wi-Fi i GSM mreža.</string>
+    <string name="alertDialog_location_permission_message_location_gps_permission" tools:ignore="MissingTranslation">Aplikacija treba dozvolu za aktualiziranje mjesta pomoću GPS-a.</string>
+    <string name="alertDialog_location_permission_message_location_phone_settings" tools:ignore="MissingTranslation">Aplikacija je postavljena na aktualiziranje mjesta. Za to je potreban pristup. Idi na postavke uređaja i uključi mjesto ili isključi aktualiziranje mjesta u aplikaciji.</string>
     <string name="alertDialog_location_permission_title" tools:ignore="MissingTranslation">Postavke mjesta i dozvola</string>
     <string name="alertDialog_battery_optimization_cancel" tools:ignore="MissingTranslation">Odustani</string>
     <string name="alertDialog_battery_optimization_proceed" tools:ignore="MissingTranslation">Nastavi</string>
-    <string name="alertDialog_battery_optimization_message" tools:ignore="MissingTranslation">Program će te zatražiti da isključiš optimiranje baterije za aktualiziranje mjesta, vremena ili praćenja mjesta akcelerometrom u pozadini.</string>
+    <string name="alertDialog_battery_optimization_message" tools:ignore="MissingTranslation">Aplikacija će te zatražiti da isključiš optimiranje baterije za aktualiziranje mjesta, vremena ili praćenja mjesta akcelerometrom u pozadini.</string>
     <string name="alertDialog_battery_optimization_title" tools:ignore="MissingTranslation">Optimiranje baterije</string>
-    <string name="alertDialog_android_10_permissions_message" tools:ignore="MissingTranslation">Počevši od Androida 10, potreban je precizni pristup mjestu za dobivanje podataka o povezanoj GSM/LTE mreži. Dozvoli dohvaćanje mjesta i u pozadini (ako uvijek želiš znati tvoje mjesto).</string>
+    <string name="alertDialog_android_10_permissions_message" tools:ignore="MissingTranslation">Počevši od Androida 10, potreban je precizni pristup mjestu za dobivanje podataka o povezanoj GSM/LTE mreži. Dozvoli dohvaćanje mjesta i u pozadini (ako stalno želiš tvoje mjesto).</string>
     <string name="alertDialog_android_10_permissions_title" tools:ignore="MissingTranslation">Promjene dozvola za Android 10</string>
-    <string name="alertDialog_mls_service_message" tools:ignore="MissingTranslation">Pristup Mozillinoj usluzi određivanja mjesta istekao je od 1.3.2020. Za otkrivanje koordinata mjesta, program mora koristiti Andorid sustav. Adresu i nadalje određuje Nominatim. Misli na to tijekom korištenja programa.</string>
+    <string name="alertDialog_mls_service_message" tools:ignore="MissingTranslation">Pristup Mozillinoj usluzi određivanja mjesta istekao je od 1.3.2020. Za otkrivanje koordinata mjesta, aplikacija mora koristiti Andorid sustav. Adresu i nadalje određuje Nominatim. Misli na to tijekom korištenja aplikacije.</string>
     <string name="alertDialog_mls_service_title" tools:ignore="MissingTranslation">Ograničenje Mozilline usluge određivanja mjesta</string>
-    <string name="alertDialog_voice_disclaimer_message" tools:ignore="MissingTranslation">Ovaj program omogućuje govorno navođenje govorom pomoću prijevoda teksta i glasovnih naredbi koje su doprinijeli volonteri na https://hosted.weblate.org/projects/your-local-weather. Programer programa ne jamči da su točni – upotrebom programa prihvaćaš to ograničenje. Za korištenje govora moraš instalirati TTS (pretvaranje teksta u govor) te u postavkama uključiti navođenje. Tamo možeš postaviti vlastite govorne naredbe.</string>
+    <string name="alertDialog_voice_disclaimer_message" tools:ignore="MissingTranslation">Ova aplikacija omogućuje govorno navođenje govorom pomoću prijevoda teksta i glasovnih naredbi koje su doprinijeli volonteri na https://hosted.weblate.org/projects/your-local-weather. Programer aplikacije ne jamči da su točni – upotrebom aplikacije prihvaćaš to ograničenje. Za korištenje govora moraš instalirati TTS (pretvaranje teksta u govor) te u postavkama uključiti navođenje. Tamo možeš postaviti vlastite govorne naredbe.</string>
     <string name="alertDialog_voice_disclaimer_title" tools:ignore="MissingTranslation">Prijevodi teksta i navođenja</string>
     <string name="label_choose_city" tools:ignore="MissingTranslation">Odaberi grad</string>
     <string name="label_current_city" tools:ignore="MissingTranslation">Trenutačni grad</string>
@@ -573,15 +554,15 @@
     <string name="pref_language_lt" tools:ignore="MissingTranslation">Litvanski</string>
     <string name="pref_language_th" tools:ignore="MissingTranslation">Tajlandski</string>
     <string name="help_page_4_content_widget_graph" tools:ignore="MissingTranslation">Kada na dijagramu odabereš prikaz vrijednosti kiše/snijega uz vjetar i temperaturu (u stupcima), vrijednost se izračunava kao log10. Tada je najveća vrijednost (nevidljive) osi oko 160 mm (ili 6,3 inča).</string>
-    <string name="help_page_4_title_graph" tools:ignore="MissingTranslation">Združeni dijagram</string>
-    <string name="alertDialog_background_location_permission_message" tools:ignore="MissingTranslation">Program zahtijeva dozvolu za određivanje mjesta u pozadini za određivanje vremenske prognoze na osnovi mjesta u kojem se nalaziš. Ako se slažeš, odaberi opciju na sljedećem ekranu:</string>
-    <string name="alertDialog_background_location_permission_title" tools:ignore="MissingTranslation">Program zahtijeva dozvolu za određivanje mjesta u pozadini</string>
+    <string name="help_page_4_title_graph" tools:ignore="MissingTranslation">Združeni grafikon</string>
+    <string name="alertDialog_background_location_permission_message" tools:ignore="MissingTranslation">Aplikacija zahtijeva dozvolu za pristup mjestu u pozadini za određivanje vremenske prognoze na osnovi mjesta u kojem se nalaziš. Ako se slažeš, odaberi opciju na sljedećem ekranu:</string>
+    <string name="alertDialog_background_location_permission_title" tools:ignore="MissingTranslation">Aplikacija zahtijeva dozvolu za pristup mjestu u pozadini</string>
     <string name="permission_available_notification" tools:ignore="MissingTranslation">Dozvola za obavještavanje je odobrena</string>
     <string name="locations_deleted_because_of_limit" tools:ignore="MissingTranslation">Izbrisana mjesta iznad ograničenja.</string>
     <string name="pref_title_tts_permission" tools:ignore="MissingTranslation">Dozvola za BT</string>
     <string name="theme_system" tools:ignore="MissingTranslation">Tema sustava</string>
     <string name="voice_setting_trigger_at_time" tools:ignore="MissingTranslation">Trenutačno</string>
-    <string name="alertDialog_weather_changed_title" tools:ignore="MissingTranslation">Promjena pružatelja vremenske prognoze</string>
+    <string name="alertDialog_weather_changed_title" tools:ignore="MissingTranslation">Pružatelj vremenske prognoze je promijenjen</string>
     <string name="forecast_number_of_days_hours_6_days" tools:ignore="MissingTranslation">6 dana</string>
     <string name="forecast_number_of_days_hours_6_hours" tools:ignore="MissingTranslation">6 sati</string>
     <string name="alertDialog_weather_changed_message" tools:ignore="MissingTranslation">Ova aplikacija od sada koristi Open-Meteo (https://open-meteo.com) kao izvor vremenske prognoze, budući da openweathermap.org ukida svoju besplatnu uslugu u lipnju 2024.</string>
@@ -589,4 +570,167 @@
     <string name="forecast_number_of_days_hours_8_days" tools:ignore="MissingTranslation">8 dana</string>
     <string name="forecast_number_of_days_hours_7_hours" tools:ignore="MissingTranslation">7 sati</string>
     <string name="forecast_number_of_days_hours_8_hours" tools:ignore="MissingTranslation">8 sati</string>
+    <string name="startup_welcome_title" tools:ignore="MissingTranslation">Dobro došli u Tvoje lokalno vrijeme</string>
+    <string name="help_page_6_wearos_title" tools:ignore="MissingTranslation">Pametni sat</string>
+    <string name="label_activity_wearos" tools:ignore="MissingTranslation">Nosivi uređaji</string>
+    <string name="activity_main_wearos_more_info" tools:ignore="MissingTranslation">Više informacija</string>
+    <string name="activity_main_wearos_without_app_title" tools:ignore="MissingTranslation">Aplikacija sata</string>
+    <string name="activity_wearos_title" tools:ignore="MissingTranslation">WearOS uređaji</string>
+    <string name="activity_wearos_connected_devices" tools:ignore="MissingTranslation">Trenutačno povezani uređaji</string>
+    <string name="activity_wearos_search_for_devices" tools:ignore="MissingTranslation">Traženje uređaja</string>
+    <string name="activity_wearos_app_installed" tools:ignore="MissingTranslation">Instalirano ✓</string>
+    <string name="activity_wearos_app_install_from_play" tools:ignore="MissingTranslation">Instaliraj iz trgovine Play</string>
+    <string name="nav_menu_wearos" tools:ignore="MissingTranslation">WearOS uređaji</string>
+    <string name="forecast_type_daily" tools:ignore="MissingTranslation">Dnevna prognoza (dani)</string>
+    <string name="forecast_type_hourly" tools:ignore="MissingTranslation">Satna prognoza (Sati)</string>
+    <string name="preference_widget_text_color" tools:ignore="MissingTranslation">Boja teksta u widgetu</string>
+    <string name="preference_widget_text_color_summary" tools:ignore="MissingTranslation">Dodirni za mijenjanje boje</string>
+    <string name="preference_widget_background_color" tools:ignore="MissingTranslation">Prozirna boja pozadine i neprozirnost</string>
+    <string name="preference_widget_background_color_summary" tools:ignore="MissingTranslation">Dodirni za mijenjanje boje</string>
+    <string name="preference_widget_show_controls_summary" tools:ignore="MissingTranslation">(samo zastarjeli widgeti)</string>
+    <string name="theme_glass" tools:ignore="MissingTranslation">Staklomorfizam (matirane ploče)</string>
+    <string name="widget_ext_loc_forecast_graph_name" tools:ignore="MissingTranslation">Vremenska prognoza i grafikon</string>
+    <string name="widget_ext_loc_forecast_graph_obsolete_name" tools:ignore="MissingTranslation">Vremenska prognoza i grafikon (zastarjelo)</string>
+    <string name="widget_ext_loc_graph_name" tools:ignore="MissingTranslation">Grafikon vremena i mjesta</string>
+    <string name="widget_ext_loc_graph_obsolete_name" tools:ignore="MissingTranslation">Grafikon vremena i mjesta (zastarjelo)</string>
+    <string name="widget_weather_graph_name" tools:ignore="MissingTranslation">Grafikon vremena (1 × 3)</string>
+    <string name="widget_weather_graph_obsolete_name" tools:ignore="MissingTranslation">Grafikon vremena (1 × 3 – zastarjelo)</string>
+    <string name="pref_title_widget_graph_past_days" tools:ignore="MissingTranslation">Dani povijesti u widgetima grafikona</string>
+    <string name="nav_tab_graphs" tools:ignore="MissingTranslation">Grafikoni</string>
+    <string name="label_graph_filters" tools:ignore="MissingTranslation">Opcije grafikona</string>
+    <string name="widget_ext_loc_forecast_name" tools:ignore="MissingTranslation">Vremenska prognoza i mjesto</string>
+    <string name="widget_ext_loc_forecast_obsolete_name" tools:ignore="MissingTranslation">Vremenska prognoza i mjesto (zastarjelo)</string>
+    <string name="widget_ext_loc_name" tools:ignore="MissingTranslation">Trenutačno vrijeme i mjesto</string>
+    <string name="widget_ext_loc_obsolete_name" tools:ignore="MissingTranslation">Trenutačno vrijeme i mjesto (zastarjelo)</string>
+    <string name="widget_weather_forecast_name" tools:ignore="MissingTranslation">Vremenska prognoza (1 × 3)</string>
+    <string name="widget_weather_forecast_obsolete_name" tools:ignore="MissingTranslation">Vremenska prognoza (1 × 3 – zastarjelo)</string>
+    <string name="widget_less_name" tools:ignore="MissingTranslation">Vrijeme kompaktno (3 × 1)</string>
+    <string name="widget_less_obsolete_name" tools:ignore="MissingTranslation">Vrijeme kompaktno (3 × 1 – zastarjelo)</string>
+    <string name="widget_more_name" tools:ignore="MissingTranslation">Detalji trenutačnog vremena (3 × 3)</string>
+    <string name="widget_more_obsolete_name" tools:ignore="MissingTranslation">Detalji trenutačnog vremena (3 × 3 – zastarjelo)</string>
+    <string name="widget_obsolete_notice" tools:ignore="MissingTranslation">Ovaj widget je zastario. Zamijeni ga novim Glance widgetom.</string>
+    <string name="today" tools:ignore="MissingTranslation">Danas</string>
+    <string name="tomorrow" tools:ignore="MissingTranslation">Sutra</string>
+    <string name="day_after_tomorrow" tools:ignore="MissingTranslation">Prekosutra</string>
+    <string name="complication_no_unit_label" tools:ignore="MissingTranslation">Aktualna temperatura bez jedinice</string>
+    <string name="complication_with_unit_label" tools:ignore="MissingTranslation">Aktualna temperatura s jedinicom</string>
+    <string name="wearos_main_activity_missing_connection_label" tools:ignore="MissingTranslation">Ne postoji veza s telefonom</string>
+    <string name="wearos_main_activity_missing_connection_info" tools:ignore="MissingTranslation">Instaliraj aplikaciju na svoj mobitel s github.com ili Play trgovine.</string>
+    <string name="wearos_main_activity_not_connected" tools:ignore="MissingTranslation">Mobitel nije povezan sa satom.</string>
+    <string name="wearos_main_activity_checking_connection" tools:ignore="MissingTranslation">Provjera veze s mobitelom…</string>
+    <string name="preference_title_category_backup_restore" tools:ignore="MissingTranslation">Sigurnosne kopije i obnavljanje</string>
+    <string name="pref_title_export_settings" tools:ignore="MissingTranslation">Izvezi postavke</string>
+    <string name="pref_summary_export_settings" tools:ignore="MissingTranslation">Izvezi postavke i mjesto u JSON datoteku</string>
+    <string name="pref_title_import_settings" tools:ignore="MissingTranslation">Uvezi postavke</string>
+    <string name="pref_summary_import_settings" tools:ignore="MissingTranslation">Uvezi postavke i mjesto u JSON datoteku</string>
+    <string name="export_settings_success" tools:ignore="MissingTranslation">Postavke su uspješno izvezene</string>
+    <string name="export_settings_error" tools:ignore="MissingTranslation">Greška pri izvozu postavaka</string>
+    <string name="import_settings_success" tools:ignore="MissingTranslation">Postavke su uspješno uvezene</string>
+    <string name="import_settings_error" tools:ignore="MissingTranslation">Greška pri uvozu postavaka</string>
+    <string name="pref_title_start_screen" tools:ignore="MissingTranslation">Standardni početni ekran</string>
+    <string name="uv_index_label" tools:ignore="MissingTranslation">UV index: %1$.1f</string>
+    <string name="search_location_query" tools:ignore="MissingTranslation">Traži</string>
+    <string name="search_location_select_title" tools:ignore="MissingTranslation">Odaberi mjesto</string>
+    <string name="preference_update_on_resume" tools:ignore="MissingTranslation">Aktualiziraj vrijeme kada se aplikacija otvori</string>
+    <string name="startup_welcome_subtitle" tools:ignore="MissingTranslation">Za pružanje točne vremenske prognoze i widgete dovrši početno postavljanje.</string>
+    <string name="startup_btn_location" tools:ignore="MissingTranslation">Odobri dozvolu za otkrivanje mjesta</string>
+    <string name="startup_btn_notifications" tools:ignore="MissingTranslation">Dozvoli obavijesti</string>
+    <string name="startup_btn_battery" tools:ignore="MissingTranslation">Postavke za optimiranje baterije</string>
+    <string name="startup_btn_finish" tools:ignore="MissingTranslation">Započni</string>
+    <string name="startup_location_granted" tools:ignore="MissingTranslation">Dozvola za otkrivanje mjesta je odobrena</string>
+    <string name="startup_notifications_granted" tools:ignore="MissingTranslation">Obavijesti su dozvoljene</string>
+    <string name="startup_btn_location_fg" tools:ignore="MissingTranslation">1. Odobri dozvolu za otkrivanje mjesta</string>
+    <string name="startup_btn_location_bg" tools:ignore="MissingTranslation">2. Odobri dozvolu za pristup mjestu u pozadini</string>
+    <string name="startup_bg_location_granted" tools:ignore="MissingTranslation">Pristup mjestu u pozadini je odobren</string>
+    <string name="startup_grant_foreground_first" tools:ignore="MissingTranslation">Najprije odobri dozvolu za otkrivanje mjesta</string>
+    <string name="startup_battery_granted" tools:ignore="MissingTranslation">Optimiranje baterije je deaktivirano</string>
+    <string name="startup_disclaimer_title" tools:ignore="MissingTranslation">Izvor podataka i aktualiziranja u pozadini</string>
+    <string name="startup_disclaimer_body" tools:ignore="MissingTranslation">Podatke o vremenu pruža Open-Meteo. Pristup mjestu u pozadini i izuzeća baterije omogućuju automatska aktualiziranja vremena u widgetima.</string>
+    <string name="pref_title_history_retention" tools:ignore="MissingTranslation">Zadržavanje povijesti vremena</string>
+    <string name="history_retention_1_day" tools:ignore="MissingTranslation">1 dan (standardno)</string>
+    <string name="history_retention_7_days" tools:ignore="MissingTranslation">1 tjedan</string>
+    <string name="history_retention_30_days" tools:ignore="MissingTranslation">1 mjesec</string>
+    <string name="history_retention_90_days" tools:ignore="MissingTranslation">3 mjeseca</string>
+    <string name="history_retention_365_days" tools:ignore="MissingTranslation">1 godina</string>
+    <string name="graph_past_days_title" tools:ignore="MissingTranslation">Prošli dani na grafikonu</string>
+    <string name="graph_past_days_0" tools:ignore="MissingTranslation">0 dana (danas)</string>
+    <string name="graph_past_days_1" tools:ignore="MissingTranslation">1 dan</string>
+    <string name="graph_past_days_2" tools:ignore="MissingTranslation">2 dana</string>
+    <string name="graph_past_days_3" tools:ignore="MissingTranslation">3 dana</string>
+    <string name="graph_past_days_7" tools:ignore="MissingTranslation">7 dana</string>
+    <string name="notification_alert_channel_name" tools:ignore="MissingTranslation">Upozorenja prognoza</string>
+    <string name="notification_alert_channel_description" tools:ignore="MissingTranslation">Obavijesti koje se pokreću na temelju uvjeta vremenske prognoze</string>
+    <string name="pref_category_notification_forecast_filter" tools:ignore="MissingTranslation">Upozorenja na temelju uvjeta vremenske prognoze</string>
+    <string name="pref_title_notification_forecast_condition_enabled" tools:ignore="MissingTranslation">Obavijesti samo za određenu prognozu</string>
+    <string name="pref_summary_notification_forecast_condition_enabled" tools:ignore="MissingTranslation">Prikaži obavijest samo kada su odabrani uvjeti prognosticirani</string>
+    <string name="pref_title_notification_forecast_conditions" tools:ignore="MissingTranslation">Vremenski uvjeti</string>
+    <string name="pref_summary_notification_forecast_conditions_none" tools:ignore="MissingTranslation">Nije odabran nijedan uvjet</string>
+    <string name="notification_forecast_condition_rain" tools:ignore="MissingTranslation">Kiša / Rosulja</string>
+    <string name="notification_forecast_condition_snow" tools:ignore="MissingTranslation">Snijeg</string>
+    <string name="notification_forecast_condition_thunderstorm" tools:ignore="MissingTranslation">Grmljavina</string>
+    <string name="notification_forecast_condition_fog" tools:ignore="MissingTranslation">Magla</string>
+    <string name="notification_forecast_condition_wind" tools:ignore="MissingTranslation">Jaki vjetar</string>
+    <string name="pref_title_notification_forecast_lookahead" tools:ignore="MissingTranslation">Prozor razdoblja prognoze</string>
+    <string name="notification_forecast_lookahead_1h" tools:ignore="MissingTranslation">Sljedećih sat vremena</string>
+    <string name="notification_forecast_lookahead_3h" tools:ignore="MissingTranslation">Sljedeća 3 sata</string>
+    <string name="notification_forecast_lookahead_6h" tools:ignore="MissingTranslation">Sljedećih 6 sati</string>
+    <string name="notification_forecast_lookahead_12h" tools:ignore="MissingTranslation">Sljedećih 12 sata</string>
+    <string name="notification_forecast_lookahead_24h" tools:ignore="MissingTranslation">Sljedećih 24 sata</string>
+    <string name="pref_title_notification_forecast_wind_threshold" tools:ignore="MissingTranslation">Prag brzine vjetra</string>
+    <string name="pref_title_notification_forecast_cooldown" tools:ignore="MissingTranslation">Najmanji interval između upozorenja</string>
+    <string name="notification_forecast_cooldown_0" tools:ignore="MissingTranslation">Bez ograničenja</string>
+    <string name="notification_forecast_alert_summary" tools:ignore="MissingTranslation">Prognoza (%1$s): %2$s</string>
+    <string name="pref_title_main_screen_forecast" tools:ignore="MissingTranslation">Dnevna prognoza na glavnom ekranu</string>
+    <string name="main_screen_forecast_none" tools:ignore="MissingTranslation">Nemoj prikazati</string>
+    <string name="main_screen_forecast_above_details" tools:ignore="MissingTranslation">Prikaži iznad trenutačnih detalja</string>
+    <string name="main_screen_forecast_replace_details" tools:ignore="MissingTranslation">Zamijeni trenutačne podatke</string>
+    <string name="nav_tab_weather" tools:ignore="MissingTranslation">Vrijeme</string>
+    <string name="nav_tab_forecast" tools:ignore="MissingTranslation">Prognoza</string>
+    <string name="nav_tab_locations" tools:ignore="MissingTranslation">Mjesta</string>
+    <string name="nav_tab_more" tools:ignore="MissingTranslation">Više</string>
+    <string name="label_uv_index" tools:ignore="MissingTranslation">UV indeks</string>
+    <string name="label_daylight" tools:ignore="MissingTranslation">Dnevno svjetlo</string>
+    <string name="label_current_conditions" tools:ignore="MissingTranslation">Trenutačni uvjeti</string>
+    <string name="label_forecast_preview" tools:ignore="MissingTranslation">Nadolazeća prognoza</string>
+    <string name="label_see_all" tools:ignore="MissingTranslation">Pogledaj sve</string>
+    <string name="label_active_location" tools:ignore="MissingTranslation">Aktivno</string>
+    <string name="label_add_location" tools:ignore="MissingTranslation">Dodaj mjesto</string>
+    <string name="label_locations_limit" tools:ignore="MissingTranslation">%1$d / %2$d aktivna</string>
+    <string name="label_appearance" tools:ignore="MissingTranslation">Izgled</string>
+    <string name="label_no_forecast_data" tools:ignore="MissingTranslation">Učitavanje podataka prognoze …</string>
+    <string name="label_more_tools_title" tools:ignore="MissingTranslation">Alati i postavke</string>
+    <string name="label_more_subtitle" tools:ignore="MissingTranslation">Konfiguriraj postavke, sinkronizaciju sata, glasovna upozorenja i pomoć</string>
+    <string name="label_delete_location_confirm" tools:ignore="MissingTranslation">Izbrisati ovo mjesto?</string>
+    <string name="label_tap_to_switch_location" tools:ignore="MissingTranslation">Zamijeni mjesto</string>
+    <string name="label_settings_subtitle" tools:ignore="MissingTranslation">Jedinice, interval aktualiziranja, obavijesti, widgeti i sigurnosna kopija</string>
+    <string name="label_voice_subtitle" tools:ignore="MissingTranslation">Aktualiziranja govornih vremenskih prognoza i aktiviranje putem Bluetootha</string>
+    <string name="label_about_subtitle" tools:ignore="MissingTranslation">Verzija, izvorni kod i licence otvorenog koda</string>
+    <string name="label_feedback_subtitle" tools:ignore="MissingTranslation">Pošalji povratne informacije ili prijavi problem putem e-pošte</string>
+    <string name="label_uv_low" tools:ignore="MissingTranslation">Nizak</string>
+    <string name="label_uv_moderate" tools:ignore="MissingTranslation">Umjeren</string>
+    <string name="label_uv_high" tools:ignore="MissingTranslation">Visok</string>
+    <string name="label_uv_very_high" tools:ignore="MissingTranslation">Vrlo visok</string>
+    <string name="label_uv_extreme" tools:ignore="MissingTranslation">Ekstreman</string>
+    <string name="label_auto_location_badge" tools:ignore="MissingTranslation">Automatski GPS</string>
+    <string name="activity_main_wearos_with_app_title" tools:ignore="MissingTranslation">Imaš li pametni sat?</string>
+    <string name="activity_wearos_wearos_device_not_found" tools:ignore="MissingTranslation">Nije pronađen nijedan povezani sat.</string>
+    <string name="activity_wearos_error_getting_device_status" tools:ignore="MissingTranslation">Greška prilikom provjere stanja aplikacije.</string>
+    <string name="activity_wearos_error_on_device_finding" tools:ignore="MissingTranslation">Greška prilikom traženja sata</string>
+    <string name="menu_forecast_min_max_settings" tools:ignore="MissingTranslation">Prikaži samo najmanje/najveće vrijednosti</string>
+    <string name="widget_setting_forecast_hours_style" tools:ignore="MissingTranslation">Prikaži satnu prognozu</string>
+    <string name="widget_compact_name" tools:ignore="MissingTranslation">Widget 1 × 1 – Kompaktno</string>
+    <string name="widget_temperature_only_name" tools:ignore="MissingTranslation">Widget 1 × 1 – Samo temperatura</string>
+    <string name="pref_summary_notification_forecast_quiet_hours_enabled" tools:ignore="MissingTranslation">Suzbij upozorenja prognoze tijekom odabranih sati</string>
+    <string name="pref_title_notification_forecast_quiet_hours_enabled" tools:ignore="MissingTranslation">Vrijeme bez obavijesti</string>
+    <string name="pref_title_notification_forecast_quiet_hours_start" tools:ignore="MissingTranslation">Početak vremena bez obavijesti</string>
+    <string name="pref_title_notification_forecast_quiet_hours_end" tools:ignore="MissingTranslation">Kraj vremena bez obavijesti</string>
+    <string name="label_wearos_subtitle" tools:ignore="MissingTranslation">Aplikacija za sat, pločice i komplikacije</string>
+    <string name="label_help_subtitle" tools:ignore="MissingTranslation">Kako funkcioniraju aktualiziranja, widgeti, senzori i obavijesti</string>
+    <string name="activity_main_wearos_without_app_message" tools:ignore="MissingTranslation">Otkrili smo da imaš spojen Wear OS sat! Želiš li mu dodati našu aplikaciju?</string>
+    <string name="activity_main_wearos_with_app_message" tools:ignore="MissingTranslation">Naša je aplikacija dostupna i za Wear OS satove. Imaj vremensku prognozu uvijek pri ruci!</string>
+    <string name="help_page_6_wearos_tile" tools:ignore="MissingTranslation">Aplikacija također ima pločicu koja prikazuje trenutačno vrijeme i prognozu za trenutačni dan i sutra ili za sutra i prekosutra, ako je kasnije od 20 sati.</string>
+    <string name="help_page_6_wearos_general" tools:ignore="MissingTranslation">Aplikacija prikazuje trenutačno vrijeme i vremensku prognozu za sljedećih par dana. Da bi sinkronizacija radila, obje aplikacije se moraju preuzeto iz istog izvora – Google Playa (https://play.google.com/store/apps/details?id=org.thosp.yourlocalweather) ili Githuba (https://github.com/thuryn/your-local-weather/releases).</string>
+    <string name="help_page_6_wearos_main" tools:ignore="MissingTranslation">Aplikacija prikazuje trenutačno vrijeme i prognozu za sljedećih par dana. Nakon što aplikacija na mobitelu aktualizira vremensku prognozu, također šalje aktualiziranje na sat.</string>
+    <string name="help_page_6_wearos_complication" tools:ignore="MissingTranslation">Postoje su dvije komplikacije (dodatni prikazi na brojčaniku sata) – jedna prikazuje temperaturu, a druga temperaturnu ljestvicu. Obje komplikacije također prikazuju vremensku ikonu koja predstavlja vremensku prognozu za taj dan (ne trenutačne vremenske uvjete). Izgled komplikacija također ovisi o odabranom izgledu brojčanika sata.</string>
+    <string name="help_page_3_content_notifications_forecast_filter" tools:ignore="MissingTranslation"><b>Upozorenja na temelju vremenske prognoze</b>\nKada je opcija <b>Obavijesti samo za određenu prognozu</b> (i prikaz obavijesti nije postavljen na <i>Stalno</i>), aplikacija provjerava nadolazeću satnu vremensku prognozu unutar odabranog <b>Prozor razdoblja prognoze</b> i prikazuje obavijest samo ako se očekuje barem jedan od odabranih vremenskih uvjeta (kiša, snijeg, grmljavina, magla ili jak vjetar koji prelaze postavljeni <b>Prag brzine vjetra</b>). Kako bi se izbjeglo ponavljanje obavijesti za iste vremenske uvjete, postavi <b>Najmanji interval između upozorenja</b> i <b>Vrijeme bez obavijesti</b>. Upozorenja na temelju vremenske prognoze koriste zaseban kanal sustavske obavijesti (<i>Upozorenja prognoza</i>), tako da možeš neovisno podesiti zvuk i razinu važnosti obavijesti.</string>
 </resources>
