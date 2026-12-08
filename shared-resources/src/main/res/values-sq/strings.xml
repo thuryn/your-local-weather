@@ -673,4 +673,68 @@
     <string name="startup_btn_location_fg" tools:ignore="MissingTranslation">1. Akordoni Leje Vendore</string>
     <string name="startup_grant_foreground_first" tools:ignore="MissingTranslation">Ju lutemi, akordoni së pari leje</string>
     <string name="startup_battery_granted" tools:ignore="MissingTranslation">Optimizimi i baterisë u çaktivizua</string>
+    <string name="theme_glass" tools:ignore="MissingTranslation">Qelqmorfizëm (Xhama të Ngrirë)</string>
+    <string name="pref_title_history_retention" tools:ignore="MissingTranslation">Mbajtje historiku moti</string>
+    <string name="history_retention_1_day" tools:ignore="MissingTranslation">1 ditë (parazgjedhje)</string>
+    <string name="history_retention_7_days" tools:ignore="MissingTranslation">1 javë</string>
+    <string name="history_retention_30_days" tools:ignore="MissingTranslation">1 muaj</string>
+    <string name="history_retention_90_days" tools:ignore="MissingTranslation">3 muaj</string>
+    <string name="history_retention_365_days" tools:ignore="MissingTranslation">1 vit</string>
+    <string name="graph_past_days_title" tools:ignore="MissingTranslation">Ditë të kaluara në grafik</string>
+    <string name="graph_past_days_0" tools:ignore="MissingTranslation">0 ditë (Sot)</string>
+    <string name="graph_past_days_1" tools:ignore="MissingTranslation">1 ditë</string>
+    <string name="graph_past_days_2" tools:ignore="MissingTranslation">2 ditë</string>
+    <string name="graph_past_days_3" tools:ignore="MissingTranslation">3 ditë</string>
+    <string name="graph_past_days_7" tools:ignore="MissingTranslation">7 ditë</string>
+    <string name="notification_alert_channel_name" tools:ignore="MissingTranslation">Sinjalizime parashikimi moti</string>
+    <string name="notification_alert_channel_description" tools:ignore="MissingTranslation">Njoftime të shkaktuara nga kushte parashikimi moti</string>
+    <string name="pref_category_notification_forecast_filter" tools:ignore="MissingTranslation">Sinjalizime kushtesh parashikimi moti</string>
+    <string name="pref_title_notification_forecast_condition_enabled" tools:ignore="MissingTranslation">Njofto vetëm për parashikim specifik</string>
+    <string name="pref_title_notification_forecast_conditions" tools:ignore="MissingTranslation">Kushte moti</string>
+    <string name="pref_summary_notification_forecast_conditions_none" tools:ignore="MissingTranslation">S’u përzgjodhën kushte</string>
+    <string name="notification_forecast_condition_snow" tools:ignore="MissingTranslation">Dëborë</string>
+    <string name="notification_forecast_condition_thunderstorm" tools:ignore="MissingTranslation">Stuhi</string>
+    <string name="notification_forecast_condition_fog" tools:ignore="MissingTranslation">Mjegull</string>
+    <string name="notification_forecast_condition_wind" tools:ignore="MissingTranslation">Erë e fortë</string>
+    <string name="pref_title_notification_forecast_lookahead" tools:ignore="MissingTranslation">Dritare kohe parashikimi moti</string>
+    <string name="notification_forecast_lookahead_1h" tools:ignore="MissingTranslation">Orën që vjen</string>
+    <string name="notification_forecast_lookahead_3h" tools:ignore="MissingTranslation">3 orët e ardhshme</string>
+    <string name="notification_forecast_lookahead_6h" tools:ignore="MissingTranslation">6 orët e ardhshme</string>
+    <string name="notification_forecast_lookahead_12h" tools:ignore="MissingTranslation">12 orët e ardhshme</string>
+    <string name="notification_forecast_lookahead_24h" tools:ignore="MissingTranslation">24 orët e ardhshme</string>
+    <string name="pref_title_notification_forecast_wind_threshold" tools:ignore="MissingTranslation">Prag shpejtësie ere</string>
+    <string name="notification_forecast_cooldown_0" tools:ignore="MissingTranslation">Pa kufi</string>
+    <string name="pref_title_notification_forecast_quiet_hours_enabled" tools:ignore="MissingTranslation">Orë të qeta</string>
+    <string name="pref_title_notification_forecast_quiet_hours_start" tools:ignore="MissingTranslation">Orët e qeta fillojnë</string>
+    <string name="pref_title_notification_forecast_quiet_hours_end" tools:ignore="MissingTranslation">Orët e qeta përfundojnë</string>
+    <string name="notification_forecast_alert_summary" tools:ignore="MissingTranslation">Parashkim moti (%1$s): %2$s</string>
+    <string name="pref_title_main_screen_forecast" tools:ignore="MissingTranslation">Parashikim ditor te skena kryesore</string>
+    <string name="main_screen_forecast_none" tools:ignore="MissingTranslation">Mos e shfaq</string>
+    <string name="main_screen_forecast_above_details" tools:ignore="MissingTranslation">Sipër shfaq hollësi të tanishme</string>
+    <string name="main_screen_forecast_replace_details" tools:ignore="MissingTranslation">Zëvendëso hollësitë e tanishme</string>
+    <string name="nav_tab_weather" tools:ignore="MissingTranslation">Mot</string>
+    <string name="nav_tab_forecast" tools:ignore="MissingTranslation">Parashikim moti</string>
+    <string name="nav_tab_graphs" tools:ignore="MissingTranslation">Grafikë</string>
+    <string name="nav_tab_locations" tools:ignore="MissingTranslation">Vendndodhje</string>
+    <string name="nav_tab_more" tools:ignore="MissingTranslation">Me tepër</string>
+    <string name="label_uv_index" tools:ignore="MissingTranslation">Tregues UV</string>
+    <string name="label_current_conditions" tools:ignore="MissingTranslation">Kushte të Tanishme</string>
+    <string name="label_forecast_preview" tools:ignore="MissingTranslation">Parashikim Moti i Ardhshëm</string>
+    <string name="label_see_all" tools:ignore="MissingTranslation">Shihini krejt</string>
+    <string name="label_active_location" tools:ignore="MissingTranslation">Aktiv</string>
+    <string name="label_add_location" tools:ignore="MissingTranslation">Shtoni vend</string>
+    <string name="label_locations_limit" tools:ignore="MissingTranslation">%1$d / %2$d aktiv</string>
+    <string name="label_appearance" tools:ignore="MissingTranslation">Dukje</string>
+    <string name="label_no_forecast_data" tools:ignore="MissingTranslation">Po ngarkohet të dhëna parashikimi moti…</string>
+    <string name="label_more_tools_title" tools:ignore="MissingTranslation">Mjete &amp; Rregullime</string>
+    <string name="label_more_subtitle" tools:ignore="MissingTranslation">Formësoni parapëlqime, njëkohësim me sahat, sinjalizime zanore &amp; ndihmë</string>
+    <string name="label_delete_location_confirm" tools:ignore="MissingTranslation">Të fshihet ky vend?</string>
+    <string name="label_tap_to_switch_location" tools:ignore="MissingTranslation">Ndryshoni vend</string>
+    <string name="label_feedback_subtitle" tools:ignore="MissingTranslation">Dërgoni përshtypje, ose njoftoni një problem, përmes email-i</string>
+    <string name="label_uv_low" tools:ignore="MissingTranslation">I ulët</string>
+    <string name="label_uv_moderate" tools:ignore="MissingTranslation">Mesatar</string>
+    <string name="label_uv_high" tools:ignore="MissingTranslation">I lartë</string>
+    <string name="label_uv_very_high" tools:ignore="MissingTranslation">Shumë i Lartë</string>
+    <string name="label_uv_extreme" tools:ignore="MissingTranslation">I skajshëm</string>
+    <string name="label_graph_filters" tools:ignore="MissingTranslation">Mundësi grafikësh</string>
 </resources>
