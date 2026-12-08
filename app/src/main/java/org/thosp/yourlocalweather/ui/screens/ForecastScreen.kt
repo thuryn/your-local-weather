@@ -5,9 +5,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -55,7 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -391,6 +390,68 @@ private fun ForecastDayCard(
     }
 }
 
+internal enum class ForecastColumn(
+    val id: Int,
+    val baseMinWidthDp: Float,
+    val align: TextAlign = TextAlign.Start,
+    val scaleWithFont: Boolean = true,
+    val flexible: Boolean = false
+) {
+    TIME(id = 1, baseMinWidthDp = 58f, align = TextAlign.Start),
+    ICON(id = 2, baseMinWidthDp = 30f, align = TextAlign.Center, scaleWithFont = false),
+    TEMPERATURE(id = 4, baseMinWidthDp = 58f, align = TextAlign.End),
+    APPARENT_TEMP(id = 5, baseMinWidthDp = 48f, align = TextAlign.End),
+    DESCRIPTION(id = 3, baseMinWidthDp = 104f, align = TextAlign.Start, flexible = true),
+    WIND(id = 6, baseMinWidthDp = 46f, align = TextAlign.End),
+    WIND_DIR(id = 7, baseMinWidthDp = 44f, align = TextAlign.Center),
+    RAIN_SNOW(id = 8, baseMinWidthDp = 50f, align = TextAlign.End),
+    HUMIDITY(id = 9, baseMinWidthDp = 42f, align = TextAlign.End),
+    PRESSURE(id = 10, baseMinWidthDp = 56f, align = TextAlign.End);
+
+    fun minWidthDp(fontScale: Float): Float {
+        val scale = if (scaleWithFont) fontScale.coerceAtLeast(1f) else 1f
+        return baseMinWidthDp * scale
+    }
+}
+
+internal fun partitionForecastColumns(
+    visibleColumnIds: Set<Int>,
+    availableWidthDp: Float,
+    colSpacingDp: Float = 6f,
+    overflowIndentDp: Float = 10f,
+    fontScale: Float = 1f
+): List<List<ForecastColumn>> {
+    val active = ForecastColumn.entries.filter { visibleColumnIds.contains(it.id) }
+    if (active.isEmpty()) return emptyList()
+
+    val rows = mutableListOf<List<ForecastColumn>>()
+    var currentRow = mutableListOf<ForecastColumn>()
+    var usedWidth = 0f
+
+    for (col in active) {
+        val rowMaxWidth = if (rows.isEmpty()) {
+            availableWidthDp
+        } else {
+            (availableWidthDp - overflowIndentDp).coerceAtLeast(1f)
+        }
+        val colWidth = col.minWidthDp(fontScale)
+        val needed = if (currentRow.isEmpty()) colWidth else usedWidth + colSpacingDp + colWidth
+
+        if (currentRow.isNotEmpty() && needed > rowMaxWidth) {
+            rows.add(currentRow)
+            currentRow = mutableListOf(col)
+            usedWidth = colWidth
+        } else {
+            currentRow.add(col)
+            usedWidth = needed
+        }
+    }
+    if (currentRow.isNotEmpty()) {
+        rows.add(currentRow)
+    }
+    return rows
+}
+
 @Composable
 private fun ForecastHoursTable(
     hours: List<ForecastHourRowUiModel>,
@@ -398,202 +459,284 @@ private fun ForecastHoursTable(
 ) {
     val colors = WeatherTheme.colors
     val cols = forecast.visibleColumns
-    val hScroll = rememberScrollState()
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val colSpacing = 6.dp
+    val overflowIndent = 10.dp
 
     Surface(
         color = colors.insetBg,
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(1.dp, colors.border)
     ) {
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(hScroll)
                 .padding(horizontal = 10.dp, vertical = 8.dp)
         ) {
-            // Header row
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.padding(bottom = 6.dp)
-            ) {
-                if (cols.contains(1)) {
-                    HeaderCell(text = stringResource(R.string.pref_title_tts_time), width = 56.dp)
-                }
-                if (cols.contains(2)) {
-                    HeaderCell(text = stringResource(R.string.forecast_settings_column_icon), width = 34.dp, align = TextAlign.Center)
-                }
-                if (cols.contains(4)) {
-                    HeaderCell(text = forecast.tempUnit, width = 58.dp, align = TextAlign.End)
-                }
-                if (cols.contains(5)) {
-                    HeaderCell(text = "~${forecast.tempUnit}", width = 54.dp, align = TextAlign.End)
-                }
-                if (cols.contains(3)) {
-                    HeaderCell(text = stringResource(R.string.forecast_settings_column_description), width = 132.dp)
-                }
-                if (cols.contains(6)) {
-                    HeaderCell(text = forecast.windUnit, width = 54.dp, align = TextAlign.End)
-                }
-                if (cols.contains(7)) {
-                    HeaderCell(text = stringResource(R.string.forecast_column_wind_direction_unit), width = 46.dp, align = TextAlign.Center)
-                }
-                if (cols.contains(8)) {
-                    HeaderCell(text = forecast.rainSnowUnit, width = 56.dp, align = TextAlign.End)
-                }
-                if (cols.contains(9)) {
-                    HeaderCell(text = "%", width = 44.dp, align = TextAlign.End)
-                }
-                if (cols.contains(10)) {
-                    HeaderCell(text = forecast.pressureUnit, width = 62.dp, align = TextAlign.End)
-                }
+            val tableMaxWidth = maxWidth
+            val columnRows = remember(cols, tableMaxWidth, fontScale) {
+                partitionForecastColumns(
+                    visibleColumnIds = cols,
+                    availableWidthDp = tableMaxWidth.value,
+                    colSpacingDp = colSpacing.value,
+                    overflowIndentDp = overflowIndent.value,
+                    fontScale = fontScale
+                )
             }
+            val isMultiRow = columnRows.size > 1
 
-            HorizontalDivider(color = colors.border)
-
-            hours.forEachIndexed { index, row ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.padding(vertical = 8.dp)
+            Column(modifier = Modifier.fillMaxWidth()) {
+                // Header block (1 row if everything fits, 2+ aligned rows when wrapped)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
-                    if (cols.contains(1)) {
-                        Text(
-                            text = row.timeText,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.textPrimary,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            modifier = Modifier.width(56.dp)
-                        )
-                    }
-                    if (cols.contains(2)) {
-                        Box(
-                            modifier = Modifier.width(34.dp),
-                            contentAlignment = Alignment.Center
+                    columnRows.forEachIndexed { rowIndex, rowCols ->
+                        val rowMaxWidth = if (rowIndex == 0) tableMaxWidth else (tableMaxWidth - overflowIndent).coerceAtLeast(1.dp)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            ForecastWeatherGraphic(
-                                weatherId = row.weatherId,
-                                maxTemp = row.tempRaw,
-                                maxWind = row.windRaw,
-                                fontBasedIconSet = forecast.fontBasedIconSet,
-                                size = 24.dp,
-                                iconTint = colors.textPrimary
-                            )
+                            if (rowIndex > 0) {
+                                Spacer(modifier = Modifier.width(overflowIndent))
+                            }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(colSpacing),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                rowCols.forEachIndexed { colIndex, col ->
+                                    val cellModifier = if (col.flexible) {
+                                        Modifier.weight(1f)
+                                    } else {
+                                        Modifier.width(col.minWidthDp(fontScale).dp.coerceAtMost(rowMaxWidth))
+                                    }
+                                    val align = effectiveColumnAlign(col, rowIndex, colIndex)
+                                    HeaderCell(
+                                        text = forecastColumnHeader(col, forecast),
+                                        align = align,
+                                        isSecondaryRow = rowIndex > 0,
+                                        modifier = cellModifier
+                                    )
+                                }
+                            }
                         }
-                    }
-                    if (cols.contains(4)) {
-                        val tempColor = when {
-                            row.isMax -> colors.coral
-                            row.isMin -> colors.accent
-                            else -> colors.textPrimary
-                        }
-                        Text(
-                            text = row.temperatureText,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = tempColor,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.End,
-                            maxLines = 1,
-                            modifier = Modifier.width(58.dp)
-                        )
-                    }
-                    if (cols.contains(5)) {
-                        Text(
-                            text = row.apparentTemperatureText,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.textMuted,
-                            textAlign = TextAlign.End,
-                            maxLines = 1,
-                            modifier = Modifier.width(54.dp)
-                        )
-                    }
-                    if (cols.contains(3)) {
-                        Text(
-                            text = row.description,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.textPrimary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.width(132.dp)
-                        )
-                    }
-                    if (cols.contains(6)) {
-                        Text(
-                            text = row.windText,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.textPrimary,
-                            textAlign = TextAlign.End,
-                            maxLines = 1,
-                            modifier = Modifier.width(54.dp)
-                        )
-                    }
-                    if (cols.contains(7)) {
-                        Text(
-                            text = row.windDirectionText,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.accent,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            modifier = Modifier.width(46.dp)
-                        )
-                    }
-                    if (cols.contains(8)) {
-                        Text(
-                            text = row.rainSnowText.ifBlank { "—" },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (row.rainSnowText.isNotBlank()) colors.indigo else colors.textMuted,
-                            fontWeight = if (row.rainSnowText.isNotBlank()) FontWeight.SemiBold else FontWeight.Normal,
-                            textAlign = TextAlign.End,
-                            maxLines = 1,
-                            modifier = Modifier.width(56.dp)
-                        )
-                    }
-                    if (cols.contains(9)) {
-                        Text(
-                            text = row.humidityText,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.textPrimary,
-                            textAlign = TextAlign.End,
-                            maxLines = 1,
-                            modifier = Modifier.width(44.dp)
-                        )
-                    }
-                    if (cols.contains(10)) {
-                        Text(
-                            text = row.pressureText,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.textMuted,
-                            textAlign = TextAlign.End,
-                            maxLines = 1,
-                            modifier = Modifier.width(62.dp)
-                        )
                     }
                 }
-                if (index < hours.lastIndex) {
-                    HorizontalDivider(color = colors.border.copy(alpha = 0.45f))
+
+                HorizontalDivider(color = colors.border)
+
+                hours.forEachIndexed { index, row ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = if (isMultiRow) 7.dp else 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        columnRows.forEachIndexed { rowIndex, rowCols ->
+                            val rowMaxWidth = if (rowIndex == 0) tableMaxWidth else (tableMaxWidth - overflowIndent).coerceAtLeast(1.dp)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                if (rowIndex > 0) {
+                                    Box(
+                                        modifier = Modifier
+                                            .width(2.dp)
+                                            .height(14.dp)
+                                            .clip(RoundedCornerShape(1.dp))
+                                            .background(colors.primary.copy(alpha = 0.45f))
+                                    )
+                                    Spacer(modifier = Modifier.width(overflowIndent - 2.dp))
+                                }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(colSpacing),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    rowCols.forEachIndexed { colIndex, col ->
+                                        val cellModifier = if (col.flexible) {
+                                            Modifier.weight(1f)
+                                        } else {
+                                            Modifier.width(col.minWidthDp(fontScale).dp.coerceAtMost(rowMaxWidth))
+                                        }
+                                        val align = effectiveColumnAlign(col, rowIndex, colIndex)
+                                        ForecastDataCell(
+                                            col = col,
+                                            row = row,
+                                            forecast = forecast,
+                                            align = align,
+                                            modifier = cellModifier
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (index < hours.lastIndex) {
+                        HorizontalDivider(
+                            color = colors.border.copy(alpha = if (isMultiRow) 0.6f else 0.45f)
+                        )
+                    }
                 }
             }
         }
     }
 }
 
+private fun effectiveColumnAlign(col: ForecastColumn, rowIndex: Int, colIndex: Int): TextAlign {
+    return if (rowIndex > 0 && colIndex == 0 && col.align == TextAlign.End) {
+        TextAlign.Start
+    } else {
+        col.align
+    }
+}
+
+@Composable
+private fun forecastColumnHeader(col: ForecastColumn, forecast: ForecastScreenUiModel): String {
+    return when (col) {
+        ForecastColumn.TIME -> stringResource(R.string.pref_title_tts_time)
+        ForecastColumn.ICON -> stringResource(R.string.forecast_settings_column_icon)
+        ForecastColumn.TEMPERATURE -> forecast.tempUnit
+        ForecastColumn.APPARENT_TEMP -> "~${forecast.tempUnit}"
+        ForecastColumn.DESCRIPTION -> stringResource(R.string.forecast_settings_column_description)
+        ForecastColumn.WIND -> forecast.windUnit
+        ForecastColumn.WIND_DIR -> stringResource(R.string.forecast_column_wind_direction_unit)
+        ForecastColumn.RAIN_SNOW -> forecast.rainSnowUnit
+        ForecastColumn.HUMIDITY -> "%"
+        ForecastColumn.PRESSURE -> forecast.pressureUnit
+    }
+}
+
+@Composable
+private fun ForecastDataCell(
+    col: ForecastColumn,
+    row: ForecastHourRowUiModel,
+    forecast: ForecastScreenUiModel,
+    align: TextAlign,
+    modifier: Modifier
+) {
+    val colors = WeatherTheme.colors
+    when (col) {
+        ForecastColumn.TIME -> Text(
+            text = row.timeText,
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.textPrimary,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = align,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = modifier
+        )
+        ForecastColumn.ICON -> Box(
+            modifier = modifier,
+            contentAlignment = Alignment.Center
+        ) {
+            ForecastWeatherGraphic(
+                weatherId = row.weatherId,
+                maxTemp = row.tempRaw,
+                maxWind = row.windRaw,
+                fontBasedIconSet = forecast.fontBasedIconSet,
+                size = 24.dp,
+                iconTint = colors.textPrimary
+            )
+        }
+        ForecastColumn.TEMPERATURE -> {
+            val tempColor = when {
+                row.isMax -> colors.coral
+                row.isMin -> colors.accent
+                else -> colors.textPrimary
+            }
+            Text(
+                text = row.temperatureText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = tempColor,
+                fontWeight = FontWeight.Bold,
+                textAlign = align,
+                maxLines = 1,
+                modifier = modifier
+            )
+        }
+        ForecastColumn.APPARENT_TEMP -> Text(
+            text = row.apparentTemperatureText,
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.textMuted,
+            textAlign = align,
+            maxLines = 1,
+            modifier = modifier
+        )
+        ForecastColumn.DESCRIPTION -> Text(
+            text = row.description,
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.textPrimary,
+            textAlign = align,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = modifier
+        )
+        ForecastColumn.WIND -> Text(
+            text = row.windText,
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.textPrimary,
+            textAlign = align,
+            maxLines = 1,
+            modifier = modifier
+        )
+        ForecastColumn.WIND_DIR -> Text(
+            text = row.windDirectionText,
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.accent,
+            textAlign = align,
+            maxLines = 1,
+            modifier = modifier
+        )
+        ForecastColumn.RAIN_SNOW -> Text(
+            text = row.rainSnowText.ifBlank { "—" },
+            style = MaterialTheme.typography.labelMedium,
+            color = if (row.rainSnowText.isNotBlank()) colors.indigo else colors.textMuted,
+            fontWeight = if (row.rainSnowText.isNotBlank()) FontWeight.SemiBold else FontWeight.Normal,
+            textAlign = align,
+            maxLines = 1,
+            modifier = modifier
+        )
+        ForecastColumn.HUMIDITY -> Text(
+            text = row.humidityText,
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.textPrimary,
+            textAlign = align,
+            maxLines = 1,
+            modifier = modifier
+        )
+        ForecastColumn.PRESSURE -> Text(
+            text = row.pressureText,
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.textMuted,
+            textAlign = align,
+            maxLines = 1,
+            modifier = modifier
+        )
+    }
+}
+
 @Composable
 private fun HeaderCell(
     text: String,
-    width: androidx.compose.ui.unit.Dp,
-    align: TextAlign = TextAlign.Start
+    align: TextAlign = TextAlign.Start,
+    isSecondaryRow: Boolean = false,
+    modifier: Modifier = Modifier
 ) {
     val colors = WeatherTheme.colors
     Text(
         text = text,
         style = MaterialTheme.typography.labelMedium,
-        color = colors.textMuted,
+        color = if (isSecondaryRow) colors.textMuted.copy(alpha = 0.85f) else colors.textMuted,
         fontWeight = FontWeight.SemiBold,
         textAlign = align,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.width(width)
+        modifier = modifier
     )
 }
 

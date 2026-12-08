@@ -1,0 +1,70 @@
+// Shared release signing configuration for Android application modules.
+// Reads credentials from environment variables or a local signing.properties file outside git.
+// When credentials are not present (e.g. F-Droid build server or CI without secrets),
+// release builds remain unsigned instead of failing configuration.
+
+def resolveReleaseSigning = {
+    def envStore = System.getenv('SIGNING_STORE_FILE')
+    def envStorePass = System.getenv('SIGNING_STORE_PASSWORD')
+    def envAlias = System.getenv('SIGNING_KEY_ALIAS')
+    def envKeyPass = System.getenv('SIGNING_KEY_PASSWORD')
+    if (envStore && envStorePass && envAlias && envKeyPass) {
+        def f = file(envStore)
+        if (f.isFile()) {
+            return [storeFile: f, storePassword: envStorePass, keyAlias: envAlias, keyPassword: envKeyPass]
+        }
+    }
+
+    def candidateFiles = []
+    if (project.hasProperty('signingProperties')) {
+        candidateFiles << file(project.property('signingProperties'))
+    }
+    candidateFiles << rootProject.file("../../${rootProject.name}-addons/signing.properties")
+    candidateFiles << rootProject.file("../${rootProject.name}-addons/signing.properties")
+    candidateFiles << new File(System.getProperty('user.home'), '.config/play-sync/signing.properties')
+    candidateFiles << rootProject.file('signing.properties')
+    for (File propFile : candidateFiles) {
+        if (propFile.isFile()) {
+            def props = new Properties()
+            propFile.withInputStream { props.load(it) }
+            def storePath = props.getProperty('storeFile')?.trim()
+            def storePass = props.getProperty('storePassword')
+            def alias = props.getProperty('keyAlias')?.trim()
+            def keyPass = props.getProperty('keyPassword')
+            if (storePath && storePass && alias && keyPass) {
+                def store = new File(storePath)
+                if (!store.isAbsolute()) {
+                    store = new File(propFile.parentFile, storePath)
+                }
+                if (store.isFile()) {
+                    return [storeFile: store, storePassword: storePass, keyAlias: alias, keyPassword: keyPass]
+                } else {
+                    logger.warn("Release signing skipped: keystore not found at ${store}")
+                }
+            }
+        }
+    }
+    return null
+}
+
+def releaseSigning = resolveReleaseSigning()
+if (releaseSigning != null) {
+    logger.lifecycle("[${project.name}] Release signing enabled (keystore=${releaseSigning.storeFile.name}, alias=${releaseSigning.keyAlias})")
+    android {
+        signingConfigs {
+            release {
+                storeFile releaseSigning.storeFile
+                storePassword releaseSigning.storePassword
+                keyAlias releaseSigning.keyAlias
+                keyPassword releaseSigning.keyPassword
+            }
+        }
+        buildTypes {
+            release {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+} else {
+    logger.lifecycle("[${project.name}] Release signing skipped (no signing.properties / SIGNING_* env found)")
+}

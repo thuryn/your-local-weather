@@ -4,6 +4,8 @@ By using the optional widget, you can see your location and current weather on t
 
 The open-meteo.com service is used for weather data.
 
+This app supports Wear OS. It includes a watch face complication and a Tile that allow you to see the current weather directly on your smartwatch screen.
+
 Additional features include
     Current weather
     7 day forecast

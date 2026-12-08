@@ -12,8 +12,8 @@ android {
         applicationId "org.thosp.yourlocalweather"
         minSdk 30
         targetSdk = 36
-        versionCode = 10203
-        versionName = "6.3.18"
+        versionCode = 10204
+        versionName = "6.3.17"
 
     }
 
@@ -41,6 +41,8 @@ android {
         }
     }
 }
+
+apply from: rootProject.file('gradle/release-signing.gradle')
 
 dependencies {
     implementation project(':shared-resources')

@@ -81,6 +81,7 @@
     <string name="nav_menu_settings">Nastavení</string>
     <string name="nav_feedback">Zpětná vazba</string>
     <string name="nav_menu_bitcoin_donation">Přispět Bitcoiny</string>
+    <string name="nav_menu_wearos">Zařízení Wear OS</string>
     <!-- Toast messages -->
     <string name="connection_not_found">Zkontrolujte své připojení na Internet</string>
     <string name="toast_parse_error">Vyskytla se chyba. Zkuste to znovu později.</string>

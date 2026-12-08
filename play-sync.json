@@ -1,0 +1,23 @@
+{
+  "package_name": "org.thosp.yourlocalweather",
+  "metadata_dir": "app/src/main/play",
+  "layout": "auto",
+  "key_candidates": [
+    "../../your-local-weather-addons/keys.json",
+    "../your-local-weather-addons/keys.json",
+    "~/.config/play-sync/keys.json"
+  ],
+  "locale_map": {},
+  "targets": {
+    "phone": {
+      "track": "production",
+      "aab": "app/build/outputs/bundle/playRelease/app-play-release.aab",
+      "mapping": "app/build/outputs/mapping/playRelease/mapping.txt"
+    },
+    "wearos": {
+      "track": "wear:production",
+      "aab": "wearos/build/outputs/bundle/release/wearos-release.aab",
+      "mapping": "wearos/build/outputs/mapping/release/mapping.txt"
+    }
+  }
+}

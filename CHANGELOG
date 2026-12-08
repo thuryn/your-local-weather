@@ -1,3 +1,9 @@
+7.1.0
+Modernized app icon for Android adaptive/themed icons, Wear OS, and app stores.
+Responsive multi-row hourly forecast table so all selected columns stay visible without horizontal scrolling.
+Updated Google Play and F-Droid store graphics (feature graphics, phone and tablet screenshots) and added Play Store sync/release tooling.
+Updated translations including Czech Wear OS menu label.
+
 7.0.0
 Complete visual redesign of the main app in Jetpack Compose and Material 3.
 Unified bottom navigation bar (Weather, Forecast, Graphs, Locations, More).
