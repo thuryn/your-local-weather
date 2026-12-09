@@ -737,4 +737,17 @@
     <string name="label_uv_very_high" tools:ignore="MissingTranslation">Shumë i Lartë</string>
     <string name="label_uv_extreme" tools:ignore="MissingTranslation">I skajshëm</string>
     <string name="label_graph_filters" tools:ignore="MissingTranslation">Mundësi grafikësh</string>
+    <string name="help_page_3_content_notifications_forecast_filter" tools:ignore="MissingTranslation"><b>Sinjalizime kushtesh parashikimi moti</b> \nKur është aktivizuar <b>Njofto vetëm për parashikim specifik moti</b> (dhe prani njoftimesh s’është vënë si <i>Permanente</i>), aplikacioni kontrollon parashikimin ardhës një herë në orë brenda <b>dritareje kohe parashikimi moti</b> të përzgjedhur dhe shfaq një njoftim vetëm nëse pritet të paktën një kusht i përzgjedhur (shi, dëborë, stuhi, mjegull apo erë e fortë tej <b>Pragu shpejtësie ere</b>). Për të shmangur sinjalizime të përsëritura për të njëjtin parashikim, mund të caktoni një <b>Interval minimum mes sinjalizimesh</b> (cooldown) dhe <b>Orë qetësie</b>. Sinjalizimet nga parashikim moti përdorin një kanal më vete sistemi njoftimesh (<i>Sinjalizime parashikimi moti</i>), ndaj mund të formësoni tingull dhe rëndësi në mënyrë të pavarur.</string>
+    <string name="startup_disclaimer_title" tools:ignore="MissingTranslation">Burim të Dhënash &amp; Përditësime Në Prapaskenë</string>
+    <string name="startup_disclaimer_body" tools:ignore="MissingTranslation"></string>
+    <string name="pref_title_widget_graph_past_days" tools:ignore="MissingTranslation">Ditë historiku në widget-e grafikësh</string>
+    <string name="pref_summary_notification_forecast_condition_enabled" tools:ignore="MissingTranslation">Shfaq njoftim vetëm kur ka parashikim për kushtet e përzgjedhura</string>
+    <string name="pref_title_notification_forecast_cooldown" tools:ignore="MissingTranslation">Interval minimum mes sinjalizimesh</string>
+    <string name="pref_summary_notification_forecast_quiet_hours_enabled" tools:ignore="MissingTranslation">Mos lejo sinjalizime parashikimi moti gjatë orëve të përzgjedhura</string>
+    <string name="label_daylight" tools:ignore="MissingTranslation">Dritë dite</string>
+    <string name="label_help_subtitle" tools:ignore="MissingTranslation">Si funksionojnë përditësimet, widget-ët, ndijuesit &amp; njoftimet</string>
+    <string name="label_settings_subtitle" tools:ignore="MissingTranslation">Njësi, periudha përditësimesh, njoftime, widget-e &amp; kopjeruajtje</string>
+    <string name="label_voice_subtitle" tools:ignore="MissingTranslation">Përditësime moti të shqiptuara &amp; shkaktues Bluetooth</string>
+    <string name="label_about_subtitle" tools:ignore="MissingTranslation">Version, kod burim &amp; licenca burimi të hapët</string>
+    <string name="label_auto_location_badge" tools:ignore="MissingTranslation">GPS i Automatizuar</string>
 </resources>
