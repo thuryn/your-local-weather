@@ -9,7 +9,9 @@ Vendndodhja përditësohet sipas një largësi të njehsuar nga akselerometri. K
 
 Që të merret vendndodhja, përdoren rrjet celular (BTS) dhe WIFIs të kapshëm te vendi. Këto hollësi përdoren për të marrë koordinata vendndodhjeje nga shërbimi Mozilla i vendndodhjeve. Aplikacioni provon të përdorë GPS, kur s’merret dot vendndodhja nga rrjeti celular dhe ata WIFI. Koordinatat e vendndodhjes përdoren për të marrë adresën nga shërbimi Nominatim. Adresa përdoret te aplikacioni, ose widget-is.
 
-Aplikacioni përdor shërbimin open-meteo.com për të marrë motin e çastit.
+Aplikacioni përdor shërbimin Open-Meteo.com për të marrë motin e çastit dhe parashikimin.
+
+Ky aplikacion mbulon Wear OS. Përmban një watch face complication dhe një Tile që ju lejojnë të shihni motin e tanishëm drejt e në ekranin e smartwatch-it tuaj.
 
 Veçoritë shtesë përfshijnë:
     Gjuhë të ndryshme: çekisht, baskisht, bjellorusisht, anglisht, frëngjisht, gjermanisht, japonisht, spanjisht, polonisht, rusisht
