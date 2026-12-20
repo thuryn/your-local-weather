@@ -628,4 +628,102 @@
     <string name="export_settings_error" tools:ignore="MissingTranslation">Fel vid export av inställningar</string>
     <string name="import_settings_success" tools:ignore="MissingTranslation">Inställningarna har importerats</string>
     <string name="import_settings_error" tools:ignore="MissingTranslation">Fel vid import av inställningar</string>
+    <string name="widget_compact_name" tools:ignore="MissingTranslation">Kompakt widget 1 × 1</string>
+    <string name="widget_temperature_only_name" tools:ignore="MissingTranslation">Widget med endast temperatur 1 × 1</string>
+    <string name="pref_title_start_screen" tools:ignore="MissingTranslation">Förvald startskärm</string>
+    <string name="uv_index_label" tools:ignore="MissingTranslation">UV-index: %1$.1f</string>
+    <string name="search_location_query" tools:ignore="MissingTranslation">Sök</string>
+    <string name="search_location_select_title" tools:ignore="MissingTranslation">Välj plats</string>
+    <string name="preference_update_on_resume" tools:ignore="MissingTranslation">Uppdatera vädret när appen öppnas</string>
+    <string name="startup_welcome_title" tools:ignore="MissingTranslation">Välkommen till Your Local Weather</string>
+    <string name="startup_welcome_subtitle" tools:ignore="MissingTranslation">Slutför den första konfigurationen för att få korrekta väderprognoser och widgetar.</string>
+    <string name="startup_btn_location" tools:ignore="MissingTranslation">Ge platsbehörighet</string>
+    <string name="startup_btn_notifications" tools:ignore="MissingTranslation">Tillåt aviseringar</string>
+    <string name="startup_btn_battery" tools:ignore="MissingTranslation">Inställningar för batterioptimering</string>
+    <string name="startup_btn_finish" tools:ignore="MissingTranslation">Kom igång</string>
+    <string name="startup_location_granted" tools:ignore="MissingTranslation">Platsbehörighet beviljad</string>
+    <string name="startup_notifications_granted" tools:ignore="MissingTranslation">Aviseringar tillåtna</string>
+    <string name="startup_btn_location_fg" tools:ignore="MissingTranslation">1. Ge platsbehörighet</string>
+    <string name="startup_btn_location_bg" tools:ignore="MissingTranslation">2. Ge platsbehörighet i bakgrunden</string>
+    <string name="startup_bg_location_granted" tools:ignore="MissingTranslation">Platsbehörighet i bakgrunden beviljad</string>
+    <string name="startup_grant_foreground_first" tools:ignore="MissingTranslation">Ge platsbehörighet först</string>
+    <string name="startup_battery_granted" tools:ignore="MissingTranslation">Batterioptimering avstängd</string>
+    <string name="startup_disclaimer_title" tools:ignore="MissingTranslation">Datakälla och bakgrundsuppdateringar</string>
+    <string name="startup_disclaimer_body" tools:ignore="MissingTranslation">Väderdata tillhandahålls av Open-Meteo. Platsåtkomst i bakgrunden och undantag från batterioptimering gör att väderwidgetar kan uppdateras automatiskt.</string>
+    <string name="help_page_3_content_notifications_forecast_filter" tools:ignore="MissingTranslation"><b>Aviseringar om prognostiserat väder</b> \nNär <b>Avisera endast vid visst väder</b> är aktiverat (och aviseringsläget inte är <i>Permanent</i>) kontrollerar appen timprognosen inom det valda <b>Prognosens tidsfönster</b>. En avisering visas bara om minst ett valt väderförhållande väntas, till exempel regn, snö, åska, dimma eller stark vind som överskrider inställt <b>Gränsvärde för vindhastighet</b>. För att undvika upprepade aviseringar om samma prognos kan du ange <b>Minsta intervall mellan aviseringar</b> och <b>Tysta timmar</b>. Prognosaviseringar använder en separat systemkanal (<i>Prognosaviseringar</i>), så att du kan ställa in ljud och viktighet separat.</string>
+    <string name="pref_title_history_retention" tools:ignore="MissingTranslation">Lagringstid för väderhistorik</string>
+    <string name="history_retention_1_day" tools:ignore="MissingTranslation">1 dag (standard)</string>
+    <string name="history_retention_7_days" tools:ignore="MissingTranslation">1 vecka</string>
+    <string name="history_retention_30_days" tools:ignore="MissingTranslation">1 månad</string>
+    <string name="history_retention_90_days" tools:ignore="MissingTranslation">3 månader</string>
+    <string name="history_retention_365_days" tools:ignore="MissingTranslation">1 år</string>
+    <string name="pref_title_widget_graph_past_days" tools:ignore="MissingTranslation">Historikdagar i diagramwidgetar</string>
+    <string name="graph_past_days_title" tools:ignore="MissingTranslation">Tidigare dagar i diagrammet</string>
+    <string name="graph_past_days_0" tools:ignore="MissingTranslation">0 dagar (idag)</string>
+    <string name="graph_past_days_1" tools:ignore="MissingTranslation">1 dag</string>
+    <string name="graph_past_days_2" tools:ignore="MissingTranslation">2 dagar</string>
+    <string name="graph_past_days_3" tools:ignore="MissingTranslation">3 dagar</string>
+    <string name="graph_past_days_7" tools:ignore="MissingTranslation">7 dagar</string>
+    <string name="notification_alert_channel_name" tools:ignore="MissingTranslation">Prognosaviseringar</string>
+    <string name="notification_alert_channel_description" tools:ignore="MissingTranslation">Aviseringar som utlöses av prognostiserat väder</string>
+    <string name="pref_category_notification_forecast_filter" tools:ignore="MissingTranslation">Aviseringar om prognostiserat väder</string>
+    <string name="pref_title_notification_forecast_condition_enabled" tools:ignore="MissingTranslation">Avisera endast vid visst väder</string>
+    <string name="pref_summary_notification_forecast_condition_enabled" tools:ignore="MissingTranslation">Visa endast aviseringar när de valda väderförhållandena väntas</string>
+    <string name="pref_title_notification_forecast_conditions" tools:ignore="MissingTranslation">Väderförhållanden</string>
+    <string name="pref_summary_notification_forecast_conditions_none" tools:ignore="MissingTranslation">Inga väderförhållanden valda</string>
+    <string name="notification_forecast_condition_rain" tools:ignore="MissingTranslation">Regn/stillregn</string>
+    <string name="notification_forecast_condition_snow" tools:ignore="MissingTranslation">Snö</string>
+    <string name="notification_forecast_condition_thunderstorm" tools:ignore="MissingTranslation">Åska</string>
+    <string name="notification_forecast_condition_fog" tools:ignore="MissingTranslation">Dimma</string>
+    <string name="notification_forecast_condition_wind" tools:ignore="MissingTranslation">Stark vind</string>
+    <string name="pref_title_notification_forecast_lookahead" tools:ignore="MissingTranslation">Prognosens tidsfönster</string>
+    <string name="notification_forecast_lookahead_1h" tools:ignore="MissingTranslation">Nästa timme</string>
+    <string name="notification_forecast_lookahead_3h" tools:ignore="MissingTranslation">De nästa 3 timmarna</string>
+    <string name="notification_forecast_lookahead_6h" tools:ignore="MissingTranslation">De nästa 6 timmarna</string>
+    <string name="notification_forecast_lookahead_12h" tools:ignore="MissingTranslation">De nästa 12 timmarna</string>
+    <string name="notification_forecast_lookahead_24h" tools:ignore="MissingTranslation">De nästa 24 timmarna</string>
+    <string name="pref_title_notification_forecast_wind_threshold" tools:ignore="MissingTranslation">Gränsvärde för vindhastighet</string>
+    <string name="pref_title_notification_forecast_cooldown" tools:ignore="MissingTranslation">Minsta intervall mellan aviseringar</string>
+    <string name="notification_forecast_cooldown_0" tools:ignore="MissingTranslation">Ingen gräns</string>
+    <string name="pref_title_notification_forecast_quiet_hours_enabled" tools:ignore="MissingTranslation">Tysta timmar</string>
+    <string name="pref_summary_notification_forecast_quiet_hours_enabled" tools:ignore="MissingTranslation">Pausa prognosaviseringar under valda timmar</string>
+    <string name="pref_title_notification_forecast_quiet_hours_start" tools:ignore="MissingTranslation">Tysta timmar börjar</string>
+    <string name="pref_title_notification_forecast_quiet_hours_end" tools:ignore="MissingTranslation">Tysta timmar slutar</string>
+    <string name="notification_forecast_alert_summary" tools:ignore="MissingTranslation">Prognos (%1$s): %2$s</string>
+    <string name="pref_title_main_screen_forecast" tools:ignore="MissingTranslation">Dagsprognos på huvudskärmen</string>
+    <string name="main_screen_forecast_none" tools:ignore="MissingTranslation">Visa inte</string>
+    <string name="main_screen_forecast_above_details" tools:ignore="MissingTranslation">Visa ovanför aktuella uppgifter</string>
+    <string name="main_screen_forecast_replace_details" tools:ignore="MissingTranslation">Ersätt aktuella uppgifter</string>
+    <string name="nav_tab_weather" tools:ignore="MissingTranslation">Väder</string>
+    <string name="nav_tab_forecast" tools:ignore="MissingTranslation">Prognos</string>
+    <string name="nav_tab_graphs" tools:ignore="MissingTranslation">Diagram</string>
+    <string name="nav_tab_locations" tools:ignore="MissingTranslation">Platser</string>
+    <string name="nav_tab_more" tools:ignore="MissingTranslation">Mer</string>
+    <string name="label_uv_index" tools:ignore="MissingTranslation">UV-index</string>
+    <string name="label_daylight" tools:ignore="MissingTranslation">Dagsljus</string>
+    <string name="label_current_conditions" tools:ignore="MissingTranslation">Aktuellt väder</string>
+    <string name="label_forecast_preview" tools:ignore="MissingTranslation">Kommande prognos</string>
+    <string name="label_see_all" tools:ignore="MissingTranslation">Visa alla</string>
+    <string name="label_active_location" tools:ignore="MissingTranslation">Aktiv</string>
+    <string name="label_add_location" tools:ignore="MissingTranslation">Lägg till plats</string>
+    <string name="label_locations_limit" tools:ignore="MissingTranslation">%1$d / %2$d aktiva</string>
+    <string name="label_appearance" tools:ignore="MissingTranslation">Utseende</string>
+    <string name="label_no_forecast_data" tools:ignore="MissingTranslation">Läser in prognosdata …</string>
+    <string name="label_more_tools_title" tools:ignore="MissingTranslation">Verktyg och inställningar</string>
+    <string name="label_more_subtitle" tools:ignore="MissingTranslation">Konfigurera inställningar, klocksynkronisering, röstaviseringar och hjälp</string>
+    <string name="label_delete_location_confirm" tools:ignore="MissingTranslation">Ta bort den här platsen?</string>
+    <string name="label_tap_to_switch_location" tools:ignore="MissingTranslation">Byt plats</string>
+    <string name="label_wearos_subtitle" tools:ignore="MissingTranslation">Klockapp, paneler och komplikationer</string>
+    <string name="label_help_subtitle" tools:ignore="MissingTranslation">Så fungerar uppdateringar, widgetar, sensorer och aviseringar</string>
+    <string name="label_settings_subtitle" tools:ignore="MissingTranslation">Enheter, uppdateringsintervall, aviseringar, widgetar och säkerhetskopiering</string>
+    <string name="label_voice_subtitle" tools:ignore="MissingTranslation">Upplästa väderuppdateringar och Bluetooth-utlösare</string>
+    <string name="label_about_subtitle" tools:ignore="MissingTranslation">Version, källkod och licenser för öppen källkod</string>
+    <string name="label_feedback_subtitle" tools:ignore="MissingTranslation">Skicka synpunkter eller rapportera ett problem via e-post</string>
+    <string name="label_uv_low" tools:ignore="MissingTranslation">Lågt</string>
+    <string name="label_uv_moderate" tools:ignore="MissingTranslation">Måttligt</string>
+    <string name="label_uv_high" tools:ignore="MissingTranslation">Högt</string>
+    <string name="label_uv_very_high" tools:ignore="MissingTranslation">Mycket högt</string>
+    <string name="label_uv_extreme" tools:ignore="MissingTranslation">Extremt</string>
+    <string name="label_graph_filters" tools:ignore="MissingTranslation">Diagramalternativ</string>
+    <string name="label_auto_location_badge" tools:ignore="MissingTranslation">Automatisk GPS</string>
 </resources>
