@@ -1,0 +1,1 @@
+Appen visar aktuellt väder och din plats, oavsett var du befinner dig.

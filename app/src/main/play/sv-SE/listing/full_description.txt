@@ -1,0 +1,25 @@
+Appen använder mobilnätet, wifi och GPS för att hitta din position och visa vädret där du befinner dig.
+Om du använder widgeten på din telefon eller surfplatta kan du se din position och det aktuella vädret på startskärmen. Positionen kan uppdateras med ett visst intervall, till exempel varje timme, eller så kan appen använda accelerometern för att upptäcka rörelse. Du kan stänga av positionsuppdateringen. Då uppdateras bara vädret.
+
+Uppdatering med ett visst tidsintervall:
+Appen uppdaterar position och väder med det angivna tidsintervallet. Du kan till exempel ställa in uppdatering en gång i timmen.
+
+Uppdatering med accelerometern:
+Positionen uppdateras när avståndet som accelerometern beräknar överstiger det minsta avståndet för uppdatering. Det beräknade avståndet beror på hur du bär telefonen. I en ficka rör sig telefonen fram och tillbaka när du går, vilket gör att avståndet ökar snabbare. Vädret uppdateras direkt efter att positionen har uppdaterats. Det uppdateras också när skärmen tänds, dock högst en gång var 15:e minut och bara om vädret inte har uppdaterats under de senaste 15 minuterna.
+
+För att bestämma positionen används mobilnätets basstationer (BTS) och tillgängliga wifi-nätverk. Uppgifterna används för att hämta positionskoordinater via Mozillas platstjänst. Om positionen inte kan bestämmas via mobilnätet eller wifi försöker appen använda GPS. Koordinaterna används för att hämta en adress via tjänsten Nominatim. Adressen visas i appen eller widgeten.
+
+Appen använder Open-Meteo för aktuellt väder och prognoser.
+
+Appen stöder Wear OS. Den innehåller en urtavlekomplikation och en panel som visar aktuellt väder direkt på smartklockans skärm.
+
+Ytterligare funktioner
+    Flera språk, bland annat tjeckiska, baskiska, belarusiska, engelska, franska, tyska, japanska, spanska, polska och ryska
+    Aktuellt väder
+    7-dygnsprognos
+    Flera platser
+    Aviseringar
+    Stöd för olika måttenheter
+    Annonsfri
+
+Vill du hjälpa till med översättningen? Följ länken https://hosted.weblate.org/projects/your-local-weather/strings
