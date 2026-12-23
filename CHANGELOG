@@ -1,3 +1,9 @@
+7.1.1
+Explicitly request metric units from Open-Meteo and defensively normalize incoming API units (°F/K, wind speed, rain/snow) in the parser.
+Fixed temperature unit conversion for Wear OS sync, Android AppFunctions, voice announcements (TTS), and hourly forecast +/- signs.
+Fixed default temperature unit preference and automatic refresh of notifications and Wear OS when changing units in Settings.
+Improved Wear OS app and tile layouts for large system font sizes and round screens (Wear OS 6.3.18).
+
 7.1.0
 Modernized app icon for Android adaptive/themed icons, Wear OS, and app stores.
 Responsive multi-row hourly forecast table so all selected columns stay visible without horizontal scrolling.

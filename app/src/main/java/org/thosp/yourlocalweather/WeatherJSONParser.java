@@ -17,12 +17,74 @@ import org.thosp.yourlocalweather.utils.Utils;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 
 public class WeatherJSONParser {
 
     private static final String TAG = "WeatherJSONParser";
 
-    private static final SimpleDateFormat inputDateTimes = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
+    private static SimpleDateFormat createInputDateFormat() {
+        return new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US);
+    }
+
+    public static double normalizeTemperatureToCelsius(double value, String unit) {
+        if (unit == null) {
+            return value;
+        }
+        String normalized = unit.trim().toLowerCase(Locale.ROOT);
+        if (normalized.contains("f")) {
+            return (value - 32.0) / 1.8;
+        }
+        if (normalized.contains("k")) {
+            return value - 273.15;
+        }
+        return value;
+    }
+
+    public static double normalizeWindSpeedToMetersPerSecond(double value, String unit) {
+        if (unit == null) {
+            return value / 3.6;
+        }
+        String normalized = unit.trim().toLowerCase(Locale.ROOT);
+        if (normalized.contains("m/s") || "ms".equals(normalized)) {
+            return value;
+        }
+        if (normalized.contains("mp/h") || normalized.contains("mph")) {
+            return value * 0.44704;
+        }
+        if (normalized.contains("kn") || normalized.contains("kt")) {
+            return value * 0.514444;
+        }
+        return value / 3.6;
+    }
+
+    public static double normalizeRainToMillimeters(double value, String unit) {
+        if (unit == null) {
+            return value;
+        }
+        String normalized = unit.trim().toLowerCase(Locale.ROOT);
+        if (normalized.contains("in")) {
+            return value * 25.4;
+        }
+        if ("cm".equals(normalized)) {
+            return value * 10.0;
+        }
+        return value;
+    }
+
+    public static double normalizeSnowfallToMillimeters(double value, String unit) {
+        if (unit == null) {
+            return value * 10.0;
+        }
+        String normalized = unit.trim().toLowerCase(Locale.ROOT);
+        if (normalized.contains("in")) {
+            return value * 25.4;
+        }
+        if ("mm".equals(normalized)) {
+            return value;
+        }
+        return value * 10.0;
+    }
 
     public static JSONParseResult parseServerResult(String serverResult) throws JSONException,
                                                                                 LicenseNotValidException,
@@ -38,13 +100,19 @@ public class WeatherJSONParser {
 
     public static Weather getWeather(JSONObject weatherData) throws JSONException, ParseException {
         Weather weather = new Weather();
+        SimpleDateFormat inputDateTimes = createInputDateFormat();
+        JSONObject currentUnits = weatherData.optJSONObject("current_units");
+        String currentTempUnit = currentUnits != null ? currentUnits.optString("temperature_2m", null) : null;
+        String currentWindUnit = currentUnits != null ? currentUnits.optString("wind_speed_10m", null) : null;
+
         if (weatherData.has("current")) {
             JSONObject current = weatherData.getJSONObject("current");
             if (current.has("weather_code")) {
                 weather.setWeatherId(current.getInt("weather_code"));
             }
             if (current.has("temperature_2m")) {
-                weather.setTemperature(Float.parseFloat(current.getString("temperature_2m")));
+                double rawTemp = Double.parseDouble(current.getString("temperature_2m"));
+                weather.setTemperature((float) normalizeTemperatureToCelsius(rawTemp, currentTempUnit));
             }
             if (current.has("relative_humidity_2m")) {
                 weather.setHumidity(current.getInt("relative_humidity_2m"));
@@ -53,7 +121,8 @@ public class WeatherJSONParser {
                 weather.setPressure(Float.parseFloat(current.getString("pressure_msl")));
             }
             if (current.has("wind_speed_10m")) {
-                weather.setWindSpeed(Float.parseFloat(current.getString("wind_speed_10m")) / 3.6f);
+                double rawWind = Double.parseDouble(current.getString("wind_speed_10m"));
+                weather.setWindSpeed((float) normalizeWindSpeedToMetersPerSecond(rawWind, currentWindUnit));
             }
             if (current.has("wind_direction_10m")) {
                 weather.setWindDirection(Float.parseFloat(current.getString("wind_direction_10m")));
@@ -90,6 +159,13 @@ public class WeatherJSONParser {
 
     public static CompleteWeatherForecast getWeatherForecast(Context context, JSONObject weatherForecastResponse) throws JSONException, ParseException {
         CompleteWeatherForecast completeWeatherForecast = new CompleteWeatherForecast();
+        SimpleDateFormat inputDateTimes = createInputDateFormat();
+
+        JSONObject hourlyUnits = weatherForecastResponse.optJSONObject("hourly_units");
+        String hourlyTempUnit = hourlyUnits != null ? hourlyUnits.optString("temperature_2m", null) : null;
+        String hourlyWindUnit = hourlyUnits != null ? hourlyUnits.optString("wind_speed_10m", null) : null;
+        String hourlyRainUnit = hourlyUnits != null ? hourlyUnits.optString("rain", null) : null;
+        String hourlySnowUnit = hourlyUnits != null ? hourlyUnits.optString("snowfall", null) : null;
 
         JSONObject hourly = weatherForecastResponse.getJSONObject("hourly");
         JSONArray timeList = hourly.getJSONArray("time");
@@ -104,7 +180,7 @@ public class WeatherJSONParser {
         JSONArray windDirectionList = hourly.getJSONArray("wind_direction_10m");
         JSONArray uvIndexList = hourly.has("uv_index") ? hourly.getJSONArray("uv_index") : null;
 
-        SimpleDateFormat sdf = new SimpleDateFormat("HH:mm dd.MM.yyyy");
+        SimpleDateFormat sdf = new SimpleDateFormat("HH:mm dd.MM.yyyy", Locale.US);
 
         for (int weatherForecastCounter = 0; weatherForecastCounter < timeList.length(); weatherForecastCounter++) {
             DetailedWeatherForecast weatherForecast = new DetailedWeatherForecast();
@@ -112,22 +188,30 @@ public class WeatherJSONParser {
             Date forecastDateTime = inputDateTimes.parse(timeList.getString(weatherForecastCounter));
             weatherForecast.setDateTime(forecastDateTime.getTime()/1000);
             appendLog(context, TAG, "weatherForecast.time:", sdf.format(forecastDateTime));
-            Double temperature = getDoubleValue(temperatureList, weatherForecastCounter);
+            double temperature = normalizeTemperatureToCelsius(
+                    getDoubleValue(temperatureList, weatherForecastCounter),
+                    hourlyTempUnit);
             weatherForecast.setTemperatureMin(temperature);
             weatherForecast.setTemperatureMax(temperature);
             weatherForecast.setTemperature(temperature);
 
             weatherForecast.setPressure(getDoubleValue(pressureList, weatherForecastCounter));
             weatherForecast.setHumidity(getIntegerValue(humidityList, weatherForecastCounter));
-            weatherForecast.setWindSpeed(getDoubleValue(windSpeedList, weatherForecastCounter) / 3.6);
+            weatherForecast.setWindSpeed(normalizeWindSpeedToMetersPerSecond(
+                    getDoubleValue(windSpeedList, weatherForecastCounter),
+                    hourlyWindUnit));
             weatherForecast.setWindDegree(getDoubleValue(windDirectionList, weatherForecastCounter));
             weatherForecast.setCloudiness(getIntegerValue(cloudList, weatherForecastCounter));
             if (uvIndexList != null) {
                 weatherForecast.setUvIndex(getDoubleValue(uvIndexList, weatherForecastCounter));
             }
-            double rain = getDoubleValue(rainList, weatherForecastCounter);
+            double rain = normalizeRainToMillimeters(
+                    getDoubleValue(rainList, weatherForecastCounter),
+                    hourlyRainUnit);
             weatherForecast.setRain(rain);
-            double snow = 10 * getDoubleValue(snowfallList, weatherForecastCounter);
+            double snow = normalizeSnowfallToMillimeters(
+                    getDoubleValue(snowfallList, weatherForecastCounter),
+                    hourlySnowUnit);
             weatherForecast.setSnow(snow);
             int weatherId = getIntegerValue(weatherList, weatherForecastCounter);
             if ((Utils.isWeatherDescriptionWithRain(weatherId) && (rain == 0)) ||

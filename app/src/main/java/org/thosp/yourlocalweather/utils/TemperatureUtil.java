@@ -157,17 +157,42 @@ public class TemperatureUtil {
                 getTemperatureInPreferredUnit(temperatureUnitFromPreferences, dewPoint)) + getTemperatureUnit(context, temperatureUnitFromPreferences);
     }
     
+    public static String formatForecastTemperature(
+            double celsiusValue,
+            String temperatureUnitFromPreferences,
+            String unitSymbol,
+            Locale locale) {
+        boolean isKelvin = temperatureUnitFromPreferences != null && temperatureUnitFromPreferences.contains("kelvin");
+        double converted = getTemperatureInPreferredUnit(temperatureUnitFromPreferences, celsiusValue);
+        double rounded = Math.round(converted * 10.0) / 10.0;
+        if (rounded == 0.0) {
+            rounded = 0.0;
+        }
+        String sign = (!isKelvin && rounded > 0.0) ? "+" : "";
+        return sign + String.format(locale, "%.1f", rounded) + unitSymbol;
+    }
+
+    public static String formatForecastApparentTemperature(
+            double celsiusValue,
+            String temperatureUnitFromPreferences,
+            String unitSymbol,
+            Locale locale) {
+        boolean isKelvin = temperatureUnitFromPreferences != null && temperatureUnitFromPreferences.contains("kelvin");
+        double converted = getTemperatureInPreferredUnit(temperatureUnitFromPreferences, celsiusValue);
+        long rounded = Math.round(converted);
+        String sign = (!isKelvin && rounded > 0) ? "+" : "";
+        return sign + String.format(locale, "%d", rounded) + unitSymbol;
+    }
+
     public static String getForecastedTemperatureWithUnit(Context context, DetailedWeatherForecast weather, String temperatureUnitFromPreferences, Locale locale) {
         if (weather == null) {
             return null;
         }
-        String apparentSign = "";
-        double value = weather.getTemperature();
-        if (value > 0) {
-            apparentSign += "+";
-        }
-        return apparentSign + String.format(locale, "%.1f",
-                getTemperatureInPreferredUnit(temperatureUnitFromPreferences, value)) + getTemperatureUnit(context, temperatureUnitFromPreferences);
+        return formatForecastTemperature(
+                weather.getTemperature(),
+                temperatureUnitFromPreferences,
+                getTemperatureUnit(context, temperatureUnitFromPreferences),
+                locale);
     }
 
     public static String getForecastedApparentTemperatureWithUnit(
@@ -180,7 +205,6 @@ public class TemperatureUtil {
         if (weather == null) {
             return null;
         }
-        String apparentSign = "";
         double value = getApparentTemperatureWithSolarIrradiation(
                     weather.getTemperature(),
                     weather.getHumidity(),
@@ -189,17 +213,17 @@ public class TemperatureUtil {
                     latitude,
                     weather.getDateTime()
                 );
-        if (value > 0) {
-            apparentSign += "+";
-        }
-        return apparentSign + String.format(locale, "%d",
-                Math.round(getTemperatureInPreferredUnit(temperatureUnitFromPreferences, value))) + getTemperatureUnit(context, temperatureUnitFromPreferences);
+        return formatForecastApparentTemperature(
+                value,
+                temperatureUnitFromPreferences,
+                getTemperatureUnit(context, temperatureUnitFromPreferences),
+                locale);
     }
 
     public static String getTemperatureUnit(Context context, String temperatureUnitFromPreferences) {
-        if (temperatureUnitFromPreferences.contains("fahrenheit") ) {
+        if (temperatureUnitFromPreferences != null && temperatureUnitFromPreferences.contains("fahrenheit")) {
             return context.getString(R.string.temperature_unit_fahrenheit);
-        } else if (temperatureUnitFromPreferences.contains("kelvin")) {
+        } else if (temperatureUnitFromPreferences != null && temperatureUnitFromPreferences.contains("kelvin")) {
             return context.getString(R.string.temperature_unit_kelvin);
         } else {
             return context.getString(R.string.temperature_unit_celsius);
@@ -208,13 +232,13 @@ public class TemperatureUtil {
 
     public static boolean isTemperatureUnitKelvin(Context context) {
         return "kelvin".equals(PreferenceManager.getDefaultSharedPreferences(context).getString(
-                Constants.KEY_PREF_TEMPERATURE_UNITS, "°C"));
+                Constants.KEY_PREF_TEMPERATURE_UNITS, "celsius"));
     }
 
     public static double getTemperatureInPreferredUnit(String temperatureUnitFromPreferences, double inputValue) {
-        if (temperatureUnitFromPreferences.contains("fahrenheit")) {
+        if (temperatureUnitFromPreferences != null && temperatureUnitFromPreferences.contains("fahrenheit")) {
             return (inputValue * 1.8d) + 32;
-        } else if (temperatureUnitFromPreferences.contains("kelvin")) {
+        } else if (temperatureUnitFromPreferences != null && temperatureUnitFromPreferences.contains("kelvin")) {
             return inputValue + 273.15;
         } else {
             return inputValue;
@@ -222,13 +246,7 @@ public class TemperatureUtil {
     }
 
     public static double getTemperatureInPreferredUnit(Context context, String unitsFromPreferences, double inputValue) {
-        if (unitsFromPreferences.contains("fahrenheit")) {
-            return (inputValue * 1.8d) + 32;
-        } else if (unitsFromPreferences.contains("kelvin")) {
-            return inputValue + 273.15;
-        } else {
-            return inputValue;
-        }
+        return getTemperatureInPreferredUnit(unitsFromPreferences, inputValue);
     }
 
     public static double getTemperature(Context context, String unitsFromPreferences, DetailedWeatherForecast weather) {

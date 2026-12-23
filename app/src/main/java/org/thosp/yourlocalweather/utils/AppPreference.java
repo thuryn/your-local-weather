@@ -127,7 +127,7 @@ public class AppPreference {
 
     public static String getTemperatureUnitFromPreferences(Context context) {
         return PreferenceManager.getDefaultSharedPreferences(context).getString(
-                Constants.KEY_PREF_TEMPERATURE_UNITS, "°C");
+                Constants.KEY_PREF_TEMPERATURE_UNITS, "celsius");
     }
 
     public static String getPressureUnitFromPreferences(Context context) {

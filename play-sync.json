@@ -2,6 +2,7 @@
   "package_name": "org.thosp.yourlocalweather",
   "metadata_dir": "app/src/main/play",
   "layout": "auto",
+  "changes_not_sent_for_review": true,
   "key_candidates": [
     "../../your-local-weather-addons/keys.json",
     "../your-local-weather-addons/keys.json",

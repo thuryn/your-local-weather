@@ -72,16 +72,17 @@ public class WeatherByVoiceService extends Service {
         return null;
     }
 
+    private void refreshUnitPreferences() {
+        rainSnowUnitFromPreferences = AppPreference.getRainSnowUnitFromPreferences(getBaseContext());
+        temperatureUnitFromPreferences = AppPreference.getTemperatureUnitFromPreferences(getBaseContext());
+        windUnitFromPreferences = AppPreference.getWindUnitFromPreferences(getBaseContext());
+        timeStylePreference = AppPreference.getTimeStylePreference(getBaseContext());
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
-
-        YourLocalWeather.executor.submit(() -> {
-            rainSnowUnitFromPreferences = AppPreference.getRainSnowUnitFromPreferences(getBaseContext());
-            temperatureUnitFromPreferences = AppPreference.getTemperatureUnitFromPreferences(getBaseContext());
-            windUnitFromPreferences = AppPreference.getWindUnitFromPreferences(getBaseContext());
-            timeStylePreference = AppPreference.getTimeStylePreference(getBaseContext());
-        });
+        refreshUnitPreferences();
     }
 
     @Override
@@ -324,6 +325,7 @@ public class WeatherByVoiceService extends Service {
                                    long now,
                                    Long voiceSettingId,
                                    boolean initiatedFromBtDevice) {
+        refreshUnitPreferences();
         appendLog(getBaseContext(), TAG, "sayCurrentWeather voiceSettingIdFromSettings: " + voiceSettingId + ":" + now + ":" + currentLocation);
         Long voiceSettingIdFromSettings = isAnySettingValidToTellWeather(voiceSettingId, initiatedFromBtDevice);
         appendLog(getBaseContext(), TAG, "sayCurrentWeather voiceSettingIdFromSettings: " + voiceSettingIdFromSettings);

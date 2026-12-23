@@ -1,39 +1,57 @@
 package org.thosp.yourlocalweather_wearos.presentation
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.material3.AppScaffold
+import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
+import androidx.wear.remote.interactions.RemoteActivityHelper
+import com.google.android.gms.wearable.CapabilityClient
+import com.google.android.gms.wearable.Wearable
 import org.json.JSONObject
+import org.thosp.shared_resources.Utils
 import org.thosp.yourlocalweather_wearos.R
 import org.thosp.yourlocalweather_wearos.presentation.theme.YourlocalweatherTheme
 import org.thosp.yourlocalweather_wearos.utils.StringUtils
@@ -41,24 +59,8 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import kotlin.math.roundToInt
-import androidx.compose.ui.res.stringResource
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.wear.compose.material3.AppScaffold
-import androidx.wear.compose.material3.ScreenScaffold
-import android.content.Intent
-import android.widget.Toast
-import androidx.compose.foundation.layout.Box
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.graphics.Color
-import androidx.wear.compose.material3.Button
-import androidx.wear.remote.interactions.RemoteActivityHelper
-import com.google.android.gms.wearable.CapabilityClient
-import com.google.android.gms.wearable.Wearable
 import java.util.concurrent.Executors
-import org.thosp.shared_resources.Utils
-import androidx.core.net.toUri
+import kotlin.math.roundToInt
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,7 +80,38 @@ data class DailyForecast(
     val weatherId: String
 )
 
+data class WeatherDisplayData(
+    val locationName: String = "--",
+    val currentTemp: Int = 0,
+    val apparentTemp: Int = 0,
+    val tempUnit: String = "°C",
+    val humidity: Int = 0,
+    val weatherDescription: String = "--",
+    val sunrise: Long = 0L,
+    val sunset: Long = 0L,
+    val windSpeed: Double = 0.0,
+    val pressure: Double = 0.0,
+    val cloudiness: Int = 0,
+    val dailyForecasts: List<DailyForecast> = emptyList(),
+)
+
 val weatherIcons = FontFamily(Font(R.font.weathericons))
+
+@Composable
+private fun rememberWearScreenPadding(): WearScreenPadding {
+    val configuration = LocalConfiguration.current
+    return remember(
+        configuration.screenWidthDp,
+        configuration.screenHeightDp,
+        configuration.isScreenRound,
+    ) {
+        WearLayoutSpec.calculateScreenPadding(
+            screenWidthDp = configuration.screenWidthDp,
+            screenHeightDp = configuration.screenHeightDp,
+            isScreenRound = configuration.isScreenRound,
+        )
+    }
+}
 
 @Composable
 fun WearApp() {
@@ -101,10 +134,10 @@ fun WearApp() {
                     CapabilityClient.FILTER_ALL
                 )
                     .addOnSuccessListener { capabilityInfo ->
-                        if (capabilityInfo.nodes.isEmpty()) {
-                            appStatus = CompanionAppStatus.MISSING
+                        appStatus = if (capabilityInfo.nodes.isEmpty()) {
+                            CompanionAppStatus.MISSING
                         } else {
-                            appStatus = CompanionAppStatus.INSTALLED
+                            CompanionAppStatus.INSTALLED
                         }
                     }
                     .addOnFailureListener {
@@ -116,10 +149,10 @@ fun WearApp() {
                 val capabilityClient = Wearable.getCapabilityClient(context)
 
                 val listener = CapabilityClient.OnCapabilityChangedListener { capabilityInfo ->
-                    if (capabilityInfo.nodes.isNotEmpty()) {
-                        appStatus = CompanionAppStatus.INSTALLED
+                    appStatus = if (capabilityInfo.nodes.isNotEmpty()) {
+                        CompanionAppStatus.INSTALLED
                     } else {
-                        appStatus = CompanionAppStatus.MISSING
+                        CompanionAppStatus.MISSING
                     }
                 }
                 capabilityClient.addListener(listener, "your_local_weather_mobile")
@@ -131,52 +164,16 @@ fun WearApp() {
             appStatus = CompanionAppStatus.INSTALLED
         }
 
-        when (appStatus) {
-            CompanionAppStatus.CHECKING -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black)
-                        .padding(16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.wearos_main_activity_checking_connection),
-                        color = Color.White,
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+        AppScaffold {
+            when (appStatus) {
+                CompanionAppStatus.CHECKING -> {
+                    CheckingConnectionScreen()
                 }
-            }
 
-            CompanionAppStatus.MISSING -> {
-                val toastText = stringResource(R.string.wearos_main_activity_not_connected)
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black)
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.wearos_main_activity_missing_connection_label),
-                        color = Color.White,
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-
-                    Text(
-                        text = stringResource(R.string.wearos_main_activity_missing_connection_info),
-                        color = Color.LightGray,
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(bottom = 12.dp)
-                    )
-
-                    Button(
-                        onClick = {
+                CompanionAppStatus.MISSING -> {
+                    val toastText = stringResource(R.string.wearos_main_activity_not_connected)
+                    MissingCompanionScreen(
+                        onInstallClick = {
                             val nodeClient = Wearable.getNodeClient(context)
                             nodeClient.connectedNodes.addOnSuccessListener { nodes ->
                                 if (nodes.isNotEmpty()) {
@@ -186,269 +183,393 @@ fun WearApp() {
                                 }
                             }
                         }
-                    ) {
-                        Text(text =stringResource(R.string.activity_wearos_app_install_from_play))
-                    }
-                }
-            }
-
-            CompanionAppStatus.INSTALLED -> {
-                val weatherData = remember(weatherDataJson) {
-                    if (weatherDataJson == null) return@remember null
-                    try {
-                        val json = JSONObject(weatherDataJson)
-                        val forecasts = mutableListOf<DailyForecast>()
-                        val dailyForecastJson = json.optJSONArray("dailyForecast")
-                        if (dailyForecastJson != null) {
-                            for (i in 0 until dailyForecastJson.length()) {
-                                val forecastJson = dailyForecastJson.getJSONObject(i)
-                                val precipitation =
-                                    forecastJson.optDouble("maxRain", 0.0) + forecastJson.optDouble(
-                                        "maxSnow",
-                                        0.0
-                                    )
-                                forecasts.add(
-                                    DailyForecast(
-                                        dayOfYear = forecastJson.getInt("dayOfYear"),
-                                        minTemp = forecastJson.getDouble("minTemp").roundToInt(),
-                                        maxTemp = forecastJson.getDouble("maxTemp").roundToInt(),
-                                        precipitation = precipitation,
-                                        weatherId = Utils.getStrIcon(
-                                            context,
-                                            forecastJson.optInt("weatherId", 0),
-                                            0,
-                                            0
-                                        )
-                                    )
-                                )
-                            }
-                        }
-                        
-                        object {
-                            val locationName = json.optString("locationName", "--")
-                            val currentTemp = json.optDouble("currentTemperature", 0.0).roundToInt()
-                            val apparentTemp = json.optDouble("apparentTemperature", 0.0).roundToInt()
-                            val tempUnit = json.optString("temperatureUnit", "°C")
-                            val humidity = json.optInt("humidity", 0)
-                            val weatherDescription = json.optString("weatherDescription", "--")
-                            val sunrise = json.optLong("sunrise", 0)
-                            val sunset = json.optLong("sunset", 0)
-                            val windSpeed = json.optDouble("windSpeed", 0.0)
-                            val pressure = json.optDouble("pressure", 0.0)
-                            val cloudiness = json.optInt("cloudiness", 0)
-                            val dailyForecasts = forecasts.sortedBy { it.dayOfYear }
-                        }
-                    } catch (e: Exception) {
-                        Log.e("MainActivity", "Error parsing weather data", e)
-                        null
-                    }
+                    )
                 }
 
-                val locationName = weatherData?.locationName ?: "--"
-                val currentTemp = weatherData?.currentTemp ?: 0
-                val apparentTemp = weatherData?.apparentTemp ?: 0
-                val tempUnit = weatherData?.tempUnit ?: "°C"
-                val humidity = weatherData?.humidity ?: 0
-                val weatherDescription = weatherData?.weatherDescription ?: "--"
-                val sunrise = weatherData?.sunrise ?: 0L
-                val sunset = weatherData?.sunset ?: 0L
-                val windSpeed = weatherData?.windSpeed ?: 0.0
-                val pressure = weatherData?.pressure ?: 0.0
-                val cloudiness = weatherData?.cloudiness ?: 0
-                val dailyForecasts = weatherData?.dailyForecasts ?: emptyList()
-
-                val sdf = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
-                val itemDateFormat = remember { SimpleDateFormat("EEE, d. MMM", Locale.getDefault()) }
-                val listState = rememberScalingLazyListState()
-                val formattedLocation = remember(locationName) { StringUtils.formatLocationName(locationName) }
-
-                val filteredForecasts = remember(dailyForecasts) {
-                    val cal = Calendar.getInstance()
-                    val currentHour = cal.get(Calendar.HOUR_OF_DAY)
-                    val todayDayOfYear = cal.get(Calendar.DAY_OF_YEAR)
-                    dailyForecasts.filter { forecast ->
-                        !(currentHour >= 20 && forecast.dayOfYear == todayDayOfYear)
+                CompanionAppStatus.INSTALLED -> {
+                    val weatherData = remember(weatherDataJson) {
+                        parseWeatherDisplayData(context, weatherDataJson)
                     }
-                }
-
-                val calendarHelper = Calendar.getInstance()
-                val todayDayOfYear = calendarHelper.get(Calendar.DAY_OF_YEAR)
-                calendarHelper.add(Calendar.DAY_OF_YEAR, 1)
-                val tomorrowDayOfYear = calendarHelper.get(Calendar.DAY_OF_YEAR)
-                calendarHelper.add(Calendar.DAY_OF_YEAR, 1)
-                val dayAfterTomorrowDayOfYear = calendarHelper.get(Calendar.DAY_OF_YEAR)
-
-                AppScaffold {
-                    ScreenScaffold(
-                        scrollState = listState
-                    ) {
-                        ScalingLazyColumn(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.background),
-                            state = listState,
-                            contentPadding = PaddingValues(
-                                top = 20.dp,
-                                start = 10.dp,
-                                end = 10.dp,
-                                bottom = 20.dp
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            item {
-                                Text(
-                                    text = formattedLocation,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                            item {
-                                Text(
-                                    text = "$currentTemp$tempUnit (~$apparentTemp$tempUnit)",
-                                    style = MaterialTheme.typography.displaySmall,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                            item {
-                                Text(
-                                    text = weatherDescription,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(bottom = 8.dp)
-                                )
-                            }
-                            item {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceEvenly
-                                ) {
-                                    IconWithText(
-                                        stringResource(R.string.icon_humidity),
-                                        "$humidity%"
-                                    )
-                                    IconWithText(
-                                        stringResource(R.string.icon_barometer),
-                                        "${pressure.roundToInt()} hPa"
-                                    )
-                                }
-                            }
-                            item {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceEvenly
-                                ) {
-                                    IconWithText(
-                                        stringResource(R.string.icon_wind),
-                                        "${windSpeed.roundToInt()} m/s"
-                                    )
-                                    IconWithText(
-                                        stringResource(R.string.icon_cloudiness),
-                                        "$cloudiness%"
-                                    )
-                                }
-                            }
-                            item {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                                    horizontalArrangement = Arrangement.SpaceEvenly
-                                ) {
-                                    IconWithText(
-                                        stringResource(R.string.icon_sunrise),
-                                        if (sunrise > 0) sdf.format(Date(sunrise * 1000)) else "--:--"
-                                    )
-                                    IconWithText(
-                                        stringResource(R.string.icon_sunset),
-                                        if (sunset > 0) sdf.format(Date(sunset * 1000)) else "--:--"
-                                    )
-                                }
-                            }
-
-                            if (filteredForecasts.isNotEmpty()) {
-                                item {
-                                    Text(
-                                        text = stringResource(R.string.label_activity_weather_forecast),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
-                                    )
-                                }
-                            }
-
-                            items(filteredForecasts) { forecast ->
-                                val dateText = when (forecast.dayOfYear) {
-                                    todayDayOfYear -> stringResource(R.string.today)
-                                    tomorrowDayOfYear -> stringResource(R.string.tomorrow)
-                                    dayAfterTomorrowDayOfYear -> stringResource(R.string.day_after_tomorrow)
-                                    else -> {
-                                        val calendar = Calendar.getInstance()
-                                        val currentYear = calendar.get(Calendar.YEAR)
-                                        calendar.set(Calendar.YEAR, currentYear)
-                                        calendar.set(Calendar.DAY_OF_YEAR, forecast.dayOfYear)
-
-                                        if (forecast.dayOfYear < todayDayOfYear) {
-                                            calendar.add(Calendar.YEAR, 1)
-                                        }
-                                        itemDateFormat.format(calendar.time)
-                                    }
-                                }
-
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 4.dp)
-                                ) {
-                                    Text(
-                                        text = dateText,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                    Text(
-                                        text = "${forecast.minTemp}$tempUnit / ${forecast.maxTemp}$tempUnit",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                    if (forecast.precipitation > 0) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.Center,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = stringResource(R.string.wi_rain),
-                                                fontFamily = weatherIcons,
-                                                fontSize = 16.sp,
-                                                modifier = Modifier.padding(end = 4.dp)
-                                            )
-                                            Text(
-                                                text = String.format(
-                                                    Locale.getDefault(),
-                                                    "%.1f mm",
-                                                    forecast.precipitation
-                                                ),
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                textAlign = TextAlign.Center
-                                            )
-                                        }
-                                    }
-
-                                    Text(
-                                        text = forecast.weatherId,
-                                        fontFamily = weatherIcons,
-                                        fontSize = 24.sp, // Zde si nastavíte velikost ikony
-                                        color = MaterialTheme.colorScheme.onSurface, // Barva ikony
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.fillMaxWidth()
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    WeatherScreen(weatherData = weatherData)
                 }
             }
         }
+    }
+}
+
+private fun parseWeatherDisplayData(
+    context: Context,
+    weatherDataJson: String?,
+): WeatherDisplayData {
+    if (weatherDataJson == null) return WeatherDisplayData()
+    return try {
+        val json = JSONObject(weatherDataJson)
+        val forecasts = mutableListOf<DailyForecast>()
+        val dailyForecastJson = json.optJSONArray("dailyForecast")
+        if (dailyForecastJson != null) {
+            for (i in 0 until dailyForecastJson.length()) {
+                val forecastJson = dailyForecastJson.getJSONObject(i)
+                val precipitation =
+                    forecastJson.optDouble("maxRain", 0.0) + forecastJson.optDouble("maxSnow", 0.0)
+                forecasts.add(
+                    DailyForecast(
+                        dayOfYear = forecastJson.getInt("dayOfYear"),
+                        minTemp = forecastJson.getDouble("minTemp").roundToInt(),
+                        maxTemp = forecastJson.getDouble("maxTemp").roundToInt(),
+                        precipitation = precipitation,
+                        weatherId = Utils.getStrIcon(
+                            context,
+                            forecastJson.optInt("weatherId", 0),
+                            0,
+                            0
+                        )
+                    )
+                )
+            }
+        }
+
+        WeatherDisplayData(
+            locationName = json.optString("locationName", "--"),
+            currentTemp = json.optDouble("currentTemperature", 0.0).roundToInt(),
+            apparentTemp = json.optDouble("apparentTemperature", 0.0).roundToInt(),
+            tempUnit = json.optString("temperatureUnit", "°C"),
+            humidity = json.optInt("humidity", 0),
+            weatherDescription = json.optString("weatherDescription", "--"),
+            sunrise = json.optLong("sunrise", 0),
+            sunset = json.optLong("sunset", 0),
+            windSpeed = json.optDouble("windSpeed", 0.0),
+            pressure = json.optDouble("pressure", 0.0),
+            cloudiness = json.optInt("cloudiness", 0),
+            dailyForecasts = forecasts.sortedBy { it.dayOfYear },
+        )
+    } catch (e: Exception) {
+        Log.e("MainActivity", "Error parsing weather data", e)
+        WeatherDisplayData()
+    }
+}
+
+@Composable
+fun CheckingConnectionScreen() {
+    val padding = rememberWearScreenPadding()
+    val scrollState = rememberScrollState()
+    val contentPadding = PaddingValues(
+        top = padding.topDp.dp,
+        bottom = padding.topDp.dp,
+        start = (padding.horizontalDp + padding.headerExtraHorizontalDp).dp,
+        end = (padding.horizontalDp + padding.headerExtraHorizontalDp).dp,
+    )
+
+    ScreenScaffold(
+        scrollState = scrollState,
+        contentPadding = contentPadding,
+    ) { scaffoldPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .verticalScroll(scrollState)
+                .padding(scaffoldPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = stringResource(R.string.wearos_main_activity_checking_connection),
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+fun MissingCompanionScreen(onInstallClick: () -> Unit) {
+    val padding = rememberWearScreenPadding()
+    val listState = rememberScalingLazyListState(initialCenterItemIndex = 0)
+    val contentPadding = PaddingValues(
+        top = padding.topDp.dp,
+        bottom = padding.bottomDp.dp,
+        start = padding.horizontalDp.dp,
+        end = padding.horizontalDp.dp,
+    )
+
+    ScreenScaffold(
+        scrollState = listState,
+        contentPadding = contentPadding,
+    ) { scaffoldPadding ->
+        ScalingLazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+            state = listState,
+            autoCentering = null,
+            contentPadding = scaffoldPadding,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            item {
+                Text(
+                    text = stringResource(R.string.wearos_main_activity_missing_connection_label),
+                    color = MaterialTheme.colorScheme.onBackground,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = padding.headerExtraHorizontalDp.dp),
+                )
+            }
+
+            item {
+                Text(
+                    text = stringResource(R.string.wearos_main_activity_missing_connection_info),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 2.dp),
+                )
+            }
+
+            item {
+                Button(
+                    onClick = onInstallClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            top = 4.dp,
+                            start = padding.buttonExtraHorizontalDp.dp,
+                            end = padding.buttonExtraHorizontalDp.dp,
+                        ),
+                ) {
+                    Text(
+                        text = stringResource(R.string.activity_wearos_app_install_from_play),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun WeatherScreen(weatherData: WeatherDisplayData) {
+    val padding = rememberWearScreenPadding()
+    val sdf = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
+    val itemDateFormat = remember { SimpleDateFormat("EEE, d. MMM", Locale.getDefault()) }
+    val listState = rememberScalingLazyListState(initialCenterItemIndex = 0)
+    val formattedLocation = remember(weatherData.locationName) {
+        StringUtils.formatLocationName(weatherData.locationName)
+    }
+
+    val filteredForecasts = remember(weatherData.dailyForecasts) {
+        val cal = Calendar.getInstance()
+        val currentHour = cal.get(Calendar.HOUR_OF_DAY)
+        val todayDayOfYear = cal.get(Calendar.DAY_OF_YEAR)
+        weatherData.dailyForecasts.filter { forecast ->
+            !(currentHour >= 20 && forecast.dayOfYear == todayDayOfYear)
+        }
+    }
+
+    val calendarHelper = Calendar.getInstance()
+    val todayDayOfYear = calendarHelper.get(Calendar.DAY_OF_YEAR)
+    calendarHelper.add(Calendar.DAY_OF_YEAR, 1)
+    val tomorrowDayOfYear = calendarHelper.get(Calendar.DAY_OF_YEAR)
+    calendarHelper.add(Calendar.DAY_OF_YEAR, 1)
+    val dayAfterTomorrowDayOfYear = calendarHelper.get(Calendar.DAY_OF_YEAR)
+
+    val contentPadding = PaddingValues(
+        top = padding.topDp.dp,
+        bottom = padding.bottomDp.dp,
+        start = padding.horizontalDp.dp,
+        end = padding.horizontalDp.dp,
+    )
+
+    ScreenScaffold(
+        scrollState = listState,
+        contentPadding = contentPadding,
+    ) { scaffoldPadding ->
+        ScalingLazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+            state = listState,
+            autoCentering = null,
+            contentPadding = scaffoldPadding,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            item {
+                Text(
+                    text = formattedLocation,
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = padding.headerExtraHorizontalDp.dp),
+                )
+            }
+            item {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = "${weatherData.currentTemp}${weatherData.tempUnit}",
+                        style = MaterialTheme.typography.displaySmall,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        text = "(~${weatherData.apparentTemp}${weatherData.tempUnit})",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            item {
+                Text(
+                    text = weatherData.weatherDescription,
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 6.dp),
+                )
+            }
+            item {
+                MetricsPairRow(
+                    leftIcon = stringResource(R.string.icon_humidity),
+                    leftText = "${weatherData.humidity}%",
+                    rightIcon = stringResource(R.string.icon_barometer),
+                    rightText = "${weatherData.pressure.roundToInt()} hPa",
+                )
+            }
+            item {
+                MetricsPairRow(
+                    leftIcon = stringResource(R.string.icon_wind),
+                    leftText = "${weatherData.windSpeed.roundToInt()} m/s",
+                    rightIcon = stringResource(R.string.icon_cloudiness),
+                    rightText = "${weatherData.cloudiness}%",
+                )
+            }
+            item {
+                MetricsPairRow(
+                    leftIcon = stringResource(R.string.icon_sunrise),
+                    leftText = if (weatherData.sunrise > 0) sdf.format(Date(weatherData.sunrise * 1000)) else "--:--",
+                    rightIcon = stringResource(R.string.icon_sunset),
+                    rightText = if (weatherData.sunset > 0) sdf.format(Date(weatherData.sunset * 1000)) else "--:--",
+                    modifier = Modifier.padding(bottom = 6.dp),
+                )
+            }
+
+            if (filteredForecasts.isNotEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(R.string.label_activity_weather_forecast),
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp, bottom = 2.dp),
+                    )
+                }
+            }
+
+            items(filteredForecasts) { forecast ->
+                val dateText = when (forecast.dayOfYear) {
+                    todayDayOfYear -> stringResource(R.string.today)
+                    tomorrowDayOfYear -> stringResource(R.string.tomorrow)
+                    dayAfterTomorrowDayOfYear -> stringResource(R.string.day_after_tomorrow)
+                    else -> {
+                        val calendar = Calendar.getInstance()
+                        val currentYear = calendar.get(Calendar.YEAR)
+                        calendar.set(Calendar.YEAR, currentYear)
+                        calendar.set(Calendar.DAY_OF_YEAR, forecast.dayOfYear)
+
+                        if (forecast.dayOfYear < todayDayOfYear) {
+                            calendar.add(Calendar.YEAR, 1)
+                        }
+                        itemDateFormat.format(calendar.time)
+                    }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = dateText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        text = "${forecast.minTemp}${weatherData.tempUnit} / ${forecast.maxTemp}${weatherData.tempUnit}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (forecast.precipitation > 0) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                            itemVerticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.wi_rain),
+                                fontFamily = weatherIcons,
+                                fontSize = 16.sp,
+                            )
+                            Text(
+                                text = String.format(
+                                    Locale.getDefault(),
+                                    "%.1f mm",
+                                    forecast.precipitation,
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = forecast.weatherId,
+                        fontFamily = weatherIcons,
+                        fontSize = 24.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MetricsPairRow(
+    leftIcon: String,
+    leftText: String,
+    rightIcon: String,
+    rightText: String,
+    modifier: Modifier = Modifier,
+) {
+    FlowRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        IconWithText(leftIcon, leftText)
+        IconWithText(rightIcon, rightText)
     }
 }
 
@@ -468,18 +589,18 @@ fun IconWithText(icon: String, text: String) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
-        modifier = Modifier.padding(horizontal = 8.dp)
+        modifier = Modifier.padding(horizontal = 4.dp),
     ) {
         Text(
             text = icon,
             fontFamily = weatherIcons,
             fontSize = 24.sp,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
         Text(
             text = text,
             style = MaterialTheme.typography.bodySmall,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -487,6 +608,41 @@ fun IconWithText(icon: String, text: String) {
 @WearPreviewDevices
 @WearPreviewFontScales
 @Composable
-fun DefaultPreview() {
-    WearApp()
+fun MissingCompanionPreview() {
+    YourlocalweatherTheme {
+        AppScaffold {
+            MissingCompanionScreen(onInstallClick = {})
+        }
+    }
+}
+
+@WearPreviewDevices
+@WearPreviewFontScales
+@Composable
+fun WeatherScreenPreview() {
+    val cal = Calendar.getInstance()
+    val today = cal.get(Calendar.DAY_OF_YEAR)
+    YourlocalweatherTheme {
+        AppScaffold {
+            WeatherScreen(
+                weatherData = WeatherDisplayData(
+                    locationName = "Praha 8, Karlín, Czech Republic",
+                    currentTemp = 22,
+                    apparentTemp = 25,
+                    tempUnit = "°C",
+                    humidity = 65,
+                    weatherDescription = "Partly cloudy",
+                    sunrise = 1710050400L,
+                    sunset = 1710093600L,
+                    windSpeed = 4.0,
+                    pressure = 1013.0,
+                    cloudiness = 40,
+                    dailyForecasts = listOf(
+                        DailyForecast(today, 15, 25, 2.5, "\uF002"),
+                        DailyForecast(today + 1, 14, 23, 0.0, "\uF00D"),
+                    ),
+                )
+            )
+        }
+    }
 }

@@ -34,25 +34,34 @@ class WearServiceManagerImpl(private val context: Context) : WearServiceManager 
         val messageClient = Wearable.getMessageClient(context)
 
         try {
+            val tempUnitPref = AppPreference.getTemperatureUnitFromPreferences(context)
+            val apparentTempCelsius = TemperatureUtil.getApparentTemperature(
+                weather.getTemperature().toDouble(),
+                weather.getHumidity(),
+                weather.getWindSpeed().toDouble(),
+                weather.getClouds(),
+                location.getLatitude(),
+                System.currentTimeMillis()
+            ).toDouble()
             val weatherJson = JSONObject()
             weatherJson.put("locationName", Utils.getCityAndCountry(context, location))
-            weatherJson.put("currentTemperature", weather.getTemperature().toDouble())
             weatherJson.put(
-                "apparentTemperature", TemperatureUtil.getApparentTemperature(
-                    weather.getTemperature().toDouble(),
-                    weather.getHumidity(),
-                    weather.getWindSpeed().toDouble(),
-                    weather.getClouds(),
-                    location.getLatitude(),
-                    System.currentTimeMillis()
-                ).toDouble()
+                "currentTemperature",
+                TemperatureUtil.getTemperatureInPreferredUnit(
+                    tempUnitPref,
+                    weather.getTemperature().toDouble()
+                )
+            )
+            weatherJson.put(
+                "apparentTemperature",
+                TemperatureUtil.getTemperatureInPreferredUnit(
+                    tempUnitPref,
+                    apparentTempCelsius
+                )
             )
             weatherJson.put(
                 "temperatureUnit",
-                TemperatureUtil.getTemperatureUnit(
-                    context,
-                    AppPreference.getTemperatureUnitFromPreferences(context)
-                )
+                TemperatureUtil.getTemperatureUnit(context, tempUnitPref)
             )
             weatherJson.put("humidity", weather.getHumidity())
             weatherJson.put("weatherDescription", Utils.getWeatherDescription(context, weather))
@@ -80,8 +89,20 @@ class WearServiceManagerImpl(private val context: Context) : WearServiceManager 
 
                 val forecastJson = JSONObject()
                 forecastJson.put("dayOfYear", dayOfYear)
-                forecastJson.put("minTemp", weatherMaxMinForDay!!.minTemp)
-                forecastJson.put("maxTemp", weatherMaxMinForDay.maxTemp)
+                forecastJson.put(
+                    "minTemp",
+                    TemperatureUtil.getTemperatureInPreferredUnit(
+                        tempUnitPref,
+                        weatherMaxMinForDay!!.minTemp
+                    )
+                )
+                forecastJson.put(
+                    "maxTemp",
+                    TemperatureUtil.getTemperatureInPreferredUnit(
+                        tempUnitPref,
+                        weatherMaxMinForDay.maxTemp
+                    )
+                )
                 forecastJson.put("maxWind", weatherMaxMinForDay.maxWind)
                 forecastJson.put("maxPressure", weatherMaxMinForDay.maxPressure)
                 forecastJson.put("maxRain", weatherMaxMinForDay.maxRain)

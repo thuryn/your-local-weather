@@ -2,36 +2,39 @@ package org.thosp.yourlocalweather_wearos.tile
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.core.content.edit
+import androidx.wear.protolayout.DeviceParametersBuilders
 import androidx.wear.protolayout.DimensionBuilders
+import androidx.wear.protolayout.DimensionBuilders.dp
 import androidx.wear.protolayout.LayoutElementBuilders
-import androidx.wear.protolayout.ModifiersBuilders
+import androidx.wear.protolayout.ResourceBuilders
 import androidx.wear.protolayout.ResourceBuilders.Resources
 import androidx.wear.protolayout.TimelineBuilders
+import androidx.wear.protolayout.material3.MaterialScope
+import androidx.wear.protolayout.material3.PrimaryLayoutMargins.Companion.DEFAULT_PRIMARY_LAYOUT_MARGIN
+import androidx.wear.protolayout.material3.PrimaryLayoutMargins.Companion.MAX_PRIMARY_LAYOUT_MARGIN
 import androidx.wear.protolayout.material3.Typography
-import androidx.wear.tiles.RequestBuilders
-import androidx.wear.tiles.TileBuilders
-import androidx.wear.tiles.TileService
-import com.google.common.util.concurrent.Futures
 import androidx.wear.protolayout.material3.materialScope
+import androidx.wear.protolayout.material3.primaryLayout
 import androidx.wear.protolayout.material3.text
 import androidx.wear.protolayout.types.layoutString
+import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.RequestBuilders.ResourcesRequest
+import androidx.wear.tiles.TileBuilders
+import androidx.wear.tiles.TileService
 import androidx.wear.tiles.tooling.preview.Preview
 import androidx.wear.tiles.tooling.preview.TilePreviewData
 import androidx.wear.tooling.preview.devices.WearDevices
+import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import org.json.JSONArray
+import org.json.JSONObject
+import org.thosp.shared_resources.Utils
+import org.thosp.yourlocalweather_wearos.R
+import org.thosp.yourlocalweather_wearos.utils.StringUtils
 import java.util.Calendar
 import java.util.Locale
-import org.json.JSONObject
-import androidx.wear.protolayout.material3.MaterialScope
-import org.thosp.yourlocalweather_wearos.R
 import kotlin.math.roundToInt
-import androidx.core.content.edit
-import androidx.wear.protolayout.ResourceBuilders
-import org.thosp.shared_resources.Utils
-import org.thosp.yourlocalweather_wearos.utils.StringUtils
-import androidx.wear.protolayout.DimensionBuilders.dp
 
 data class DailyForecastTile(
     val dayOfYear: Int,
@@ -61,15 +64,13 @@ private fun resources(requestParams: ResourcesRequest, context: Context): Resour
     return Resources.Builder()
         .setVersion(requestedVersion)
         .addIdToImageMapping(
-            "icon_0", // ID z Layoutu
+            "icon_0",
             ResourceBuilders.ImageResource.Builder()
                 .setInlineResource(bitmapToInlineImage(bitmap0))
                 .build()
         )
-
-        // Přidání DRUHÉHO obrázku
         .addIdToImageMapping(
-            "icon_1", // ID z Layoutu
+            "icon_1",
             ResourceBuilders.ImageResource.Builder()
                 .setInlineResource(bitmapToInlineImage(bitmap1))
                 .build()
@@ -102,8 +103,6 @@ private fun tile(
     var tempUnit = "°C"
     var weatherDescription = "--"
     var dailyForecasts = emptyList<DailyForecastTile>()
-    var sunrise = 0L
-    var sunset = 0L
 
     if (weatherDataJson != null) {
         try {
@@ -111,8 +110,6 @@ private fun tile(
             locationName = json.optString("locationName", "--")
             currentTemp = json.optDouble("currentTemperature", 0.0).roundToInt()
             apparentTemp = json.optDouble("apparentTemperature", 0.0).roundToInt()
-            sunrise = json.optLong("sunrise", 0)
-            sunset = json.optLong("sunset", 0)
             tempUnit = json.optString("temperatureUnit", "°C")
             weatherDescription = json.optString("weatherDescription", "--")
 
@@ -121,7 +118,8 @@ private fun tile(
                 val forecasts = mutableListOf<DailyForecastTile>()
                 for (i in 0 until dailyForecastJson.length()) {
                     val forecastJson = dailyForecastJson.getJSONObject(i)
-                    val precipitation = forecastJson.optDouble("maxRain", 0.0) + forecastJson.optDouble("maxSnow", 0.0)
+                    val precipitation =
+                        forecastJson.optDouble("maxRain", 0.0) + forecastJson.optDouble("maxSnow", 0.0)
                     forecasts.add(
                         DailyForecastTile(
                             dayOfYear = forecastJson.getInt("dayOfYear"),
@@ -134,12 +132,12 @@ private fun tile(
                 }
                 dailyForecasts = forecasts.sortedBy { it.dayOfYear }
             }
-        } catch (e: Exception) {
-            // Log or handle error
+        } catch (_: Exception) {
+            // Fall back to default placeholders
         }
     }
 
-    val city = locationName.split(',').firstOrNull()?.trim() ?: locationName
+    val city = locationName.split(',').firstOrNull()?.trim().orEmpty().ifEmpty { "--" }
 
     val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     val currentDayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
@@ -147,12 +145,12 @@ private fun tile(
     val filteredForecasts = dailyForecasts.filter { it.dayOfYear >= startingDay }
     val displayForecasts = filteredForecasts.take(2)
 
-    var iconText0 = "--"
-    var iconText1 = "--"
-    if ((displayForecasts != null) && !displayForecasts.isEmpty()) {
-        iconText0 = Utils.getStrIcon(context, displayForecasts[0].weatherId, 0, 0) //it's forecast
-        iconText1 = Utils.getStrIcon(context, displayForecasts[1].weatherId, 0, 0) //it's forecast
-    }
+    val iconText0 = displayForecasts.getOrNull(0)?.let {
+        Utils.getStrIcon(context, it.weatherId, 0, 0)
+    } ?: "--"
+    val iconText1 = displayForecasts.getOrNull(1)?.let {
+        Utils.getStrIcon(context, it.weatherId, 0, 0)
+    } ?: "--"
 
     val currentTileVersion = "v1_${iconText0}_${iconText1}"
 
@@ -161,54 +159,94 @@ private fun tile(
         .setTileTimeline(
             TimelineBuilders.Timeline.fromLayoutElement(
                 materialScope(context, requestParams.deviceConfiguration) {
-                    LayoutElementBuilders.Box.Builder()
-                        .setWidth(DimensionBuilders.expand())
-                        .setHeight(DimensionBuilders.expand())
-                        .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
-                        .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
-                        .setModifiers(
-                            ModifiersBuilders.Modifiers.Builder()
-                                .setPadding(
-                                    ModifiersBuilders.Padding.Builder()
-                                        .setStart(DimensionBuilders.dp(12f))
-                                        .setEnd(DimensionBuilders.dp(12f))
-                                        .build()
-                                )
-                                .build()
-                        )
-                        .addContent(
-                            LayoutElementBuilders.Column.Builder()
+                    val isRound =
+                        deviceConfiguration.screenShape == DeviceParametersBuilders.SCREEN_SHAPE_ROUND
+                    val plan = TileLayoutSpec.computePlan(
+                        screenWidthDp = deviceConfiguration.screenWidthDp,
+                        screenHeightDp = deviceConfiguration.screenHeightDp,
+                        fontScale = deviceConfiguration.fontScale,
+                        hasForecasts = displayForecasts.isNotEmpty(),
+                        hasPrecipitation = displayForecasts.any { it.precipitation > 0.0 },
+                    )
+                    val tempSummary = if (plan.showApparentTemp) {
+                        "$currentTemp$tempUnit (~$apparentTemp$tempUnit)"
+                    } else {
+                        "$currentTemp$tempUnit"
+                    }
+
+                    primaryLayout(
+                        margins = if (isRound) {
+                            MAX_PRIMARY_LAYOUT_MARGIN
+                        } else {
+                            DEFAULT_PRIMARY_LAYOUT_MARGIN
+                        },
+                        titleSlot = {
+                            text(
+                                text = city.layoutString,
+                                typography = Typography.TITLE_SMALL,
+                                maxLines = 1,
+                                alignment = LayoutElementBuilders.TEXT_ALIGN_CENTER,
+                            )
+                        },
+                        mainSlot = {
+                            val mainColumn = LayoutElementBuilders.Column.Builder()
                                 .setWidth(DimensionBuilders.expand())
                                 .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
-                                .addContent(text(city.layoutString, typography = Typography.TITLE_LARGE))
                                 .addContent(
                                     text(
-                                        text = "$currentTemp$tempUnit (~$apparentTemp$tempUnit)".layoutString,
-                                        typography = Typography.BODY_LARGE
+                                        text = tempSummary.layoutString,
+                                        typography = Typography.BODY_LARGE,
+                                        maxLines = 1,
+                                        alignment = LayoutElementBuilders.TEXT_ALIGN_CENTER,
                                     )
                                 )
                                 .addContent(
                                     text(
                                         text = weatherDescription.layoutString,
-                                        typography = Typography.BODY_MEDIUM
+                                        typography = Typography.BODY_SMALL,
+                                        maxLines = 1,
+                                        alignment = LayoutElementBuilders.TEXT_ALIGN_CENTER,
                                     )
                                 )
-                                .addContent(
-                                    LayoutElementBuilders.Spacer.Builder()
-                                        .setHeight(DimensionBuilders.dp(8f))
-                                        .build()
-                                )
-                                .addContent(createForecastRow(context, displayForecasts, tempUnit, sunrise, sunset))
+
+                            if (plan.showForecastRow) {
+                                mainColumn
+                                    .addContent(
+                                        LayoutElementBuilders.Spacer.Builder()
+                                            .setHeight(dp(4f))
+                                            .build()
+                                    )
+                                    .addContent(
+                                        createForecastRow(
+                                            context = context,
+                                            displayForecasts = displayForecasts,
+                                            tempUnit = tempUnit,
+                                            plan = plan,
+                                        )
+                                    )
+                            }
+
+                            LayoutElementBuilders.Box.Builder()
+                                .setWidth(DimensionBuilders.expand())
+                                .setHeight(DimensionBuilders.expand())
+                                .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
+                                .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
+                                .addContent(mainColumn.build())
                                 .build()
-                        )
-                        .build()
+                        },
+                    )
                 }
             )
         )
         .build()
 }
 
-private fun MaterialScope.createForecastRow(context: Context, displayForecasts: List<DailyForecastTile>, tempUnit: String, sunrise: Long, sunset: Long): LayoutElementBuilders.LayoutElement {
+private fun MaterialScope.createForecastRow(
+    context: Context,
+    displayForecasts: List<DailyForecastTile>,
+    tempUnit: String,
+    plan: TileLayoutPlan,
+): LayoutElementBuilders.LayoutElement {
     val rowBuilder = LayoutElementBuilders.Row.Builder()
         .setWidth(DimensionBuilders.expand())
         .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
@@ -227,20 +265,18 @@ private fun MaterialScope.createForecastRow(context: Context, displayForecasts: 
 
     for (i in displayForecasts.indices) {
         val forecast = displayForecasts[i]
-        
-        val labelText = if (i < labels.size) labels[i] else "--"
+        val labelText = labels.getOrElse(i) { "--" }
 
         val column = LayoutElementBuilders.Column.Builder()
             .setWidth(DimensionBuilders.weight(1f))
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
-            
-        // Den v týdnu (Zkratka)
+
         column.addContent(
             text(
                 text = labelText.layoutString,
                 maxLines = 1,
                 alignment = LayoutElementBuilders.TEXT_ALIGN_CENTER,
-                typography = Typography.BODY_SMALL
+                typography = Typography.BODY_SMALL,
             )
         )
         column.addContent(
@@ -248,56 +284,57 @@ private fun MaterialScope.createForecastRow(context: Context, displayForecasts: 
                 .setHeight(dp(1f))
                 .build()
         )
-        // Teploty s předanou jednotkou z telefonu
         column.addContent(
             text(
                 text = "${forecast.minTemp}$tempUnit / ${forecast.maxTemp}$tempUnit".layoutString,
                 maxLines = 1,
-                typography = Typography.BODY_SMALL
+                alignment = LayoutElementBuilders.TEXT_ALIGN_CENTER,
+                typography = Typography.BODY_SMALL,
             )
         )
 
-        // Srážky
-        if (forecast.precipitation > 0) {
+        if (plan.showPrecipitation && forecast.precipitation > 0) {
             column.addContent(
                 LayoutElementBuilders.Spacer.Builder()
                     .setHeight(dp(1f))
                     .build()
             )
-
             val precipText = String.format(Locale.getDefault(), "💧 %.1f mm", forecast.precipitation)
             column.addContent(
                 text(
                     text = precipText.layoutString,
                     maxLines = 1,
-                    typography = Typography.BODY_SMALL
+                    alignment = LayoutElementBuilders.TEXT_ALIGN_CENTER,
+                    typography = Typography.BODY_EXTRA_SMALL,
                 )
             )
         }
 
-        column.addContent(
-            LayoutElementBuilders.Spacer.Builder()
-                .setHeight(dp(3f))
-                .build()
-        )
-
-        column.addContent(
-            LayoutElementBuilders.Image.Builder()
-                .setResourceId("icon_" + i)
-                .setWidth(dp(24f))  // Nastavte požadovanou šířku
-                .setHeight(dp(24f)) // Nastavte požadovanou výšku
-                .build()
-        )
+        if (plan.forecastIconSizeDp > 0f) {
+            column.addContent(
+                LayoutElementBuilders.Spacer.Builder()
+                    .setHeight(dp(2f))
+                    .build()
+            )
+            column.addContent(
+                LayoutElementBuilders.Image.Builder()
+                    .setResourceId("icon_$i")
+                    .setWidth(dp(plan.forecastIconSizeDp))
+                    .setHeight(dp(plan.forecastIconSizeDp))
+                    .build()
+            )
+        }
 
         rowBuilder.addContent(column.build())
     }
-    
+
     return rowBuilder.build()
 }
 
-
 @Preview(device = WearDevices.SMALL_ROUND)
+@Preview(device = WearDevices.SMALL_ROUND, fontScale = 1.24f)
 @Preview(device = WearDevices.LARGE_ROUND)
+@Preview(device = WearDevices.LARGE_ROUND, fontScale = 1.24f)
 @Preview(device = WearDevices.RECT)
 @Preview(device = WearDevices.SQUARE)
 fun tilePreview(context: Context): TilePreviewData {
@@ -315,14 +352,12 @@ fun tilePreview(context: Context): TilePreviewData {
         forecastJson.put("dayOfYear", calendar.get(Calendar.DAY_OF_YEAR))
         forecastJson.put("minTemp", 15 + i)
         forecastJson.put("maxTemp", 25 + i)
-        // Přidáme náhodné srážky pro preview
-        forecastJson.put("maxRain", if (i == 0) 2.5 else 0.0) 
+        forecastJson.put("maxRain", if (i == 0) 2.5 else 0.0)
         forecastJson.put("maxSnow", 0.0)
         dailyForecastArray.put(forecastJson)
         calendar.add(Calendar.DAY_OF_YEAR, 1)
     }
     mockJson.put("dailyForecast", dailyForecastArray)
-
 
     val prefs = context.getSharedPreferences("WeatherPrefs", Context.MODE_PRIVATE)
     prefs.edit { putString("weather_data_json", mockJson.toString()) }

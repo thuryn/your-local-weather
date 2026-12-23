@@ -514,8 +514,10 @@ object WeatherDataLoader {
             val minRaw = items.minOfOrNull { it.temperature } ?: 0.0
             val maxRaw = items.maxOfOrNull { it.temperature } ?: 0.0
 
-            val minRounded = if (maxMin != null) Math.round(TemperatureUtil.getTemperatureInPreferredUnit(tempUnitPref, maxMin.minTemp)) else Math.round(minRaw)
-            val maxRounded = if (maxMin != null) Math.round(TemperatureUtil.getTemperatureInPreferredUnit(tempUnitPref, maxMin.maxTemp)) else Math.round(maxRaw)
+            val minSource = maxMin?.minTemp ?: minRaw
+            val maxSource = maxMin?.maxTemp ?: maxRaw
+            val minRounded = Math.round(TemperatureUtil.getTemperatureInPreferredUnit(tempUnitPref, minSource))
+            val maxRounded = Math.round(TemperatureUtil.getTemperatureInPreferredUnit(tempUnitPref, maxSource))
 
             val hours = items.map { item ->
                 val date = Date(item.dateTime * 1000L)

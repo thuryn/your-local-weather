@@ -13,6 +13,7 @@ import org.thosp.yourlocalweather.model.Location
 import org.thosp.yourlocalweather.model.LocationsDbHelper
 import org.thosp.yourlocalweather.model.WeatherForecastDbHelper
 import org.thosp.yourlocalweather.utils.AppPreference
+import org.thosp.yourlocalweather.utils.TemperatureUtil
 
 /**
  * Base AppFunctionService entry point for Android 16/17 AI agents.
@@ -36,7 +37,8 @@ abstract class BaseWeatherAppFunctionService : AppFunctionService() {
         val locations = locationsDbHelper.allRows ?: emptyList()
         val locationNames = locations.map { getLocationDisplayName(it) }.distinct()
 
-        val tempUnit = AppPreference.getTemperatureUnitFromPreferences(this@BaseWeatherAppFunctionService) ?: "°C"
+        val tempUnitPref = AppPreference.getTemperatureUnitFromPreferences(this@BaseWeatherAppFunctionService)
+        val tempUnit = TemperatureUtil.getTemperatureUnit(this@BaseWeatherAppFunctionService, tempUnitPref)
 
         WeatherCapabilitiesResult(
             providerName = getString(R.string.app_name),
@@ -66,13 +68,15 @@ abstract class BaseWeatherAppFunctionService : AppFunctionService() {
         val record = currentWeatherDbHelper.getWeather(location.id)
 
         val weather = record?.weather
-        val tempUnit = AppPreference.getTemperatureUnitFromPreferences(this@BaseWeatherAppFunctionService) ?: "°C"
+        val tempUnitPref = AppPreference.getTemperatureUnitFromPreferences(this@BaseWeatherAppFunctionService)
+        val tempUnit = TemperatureUtil.getTemperatureUnit(this@BaseWeatherAppFunctionService, tempUnitPref)
         val rawTemp = weather?.temperature?.toDouble() ?: 0.0
+        val convertedTemp = TemperatureUtil.getTemperatureInPreferredUnit(tempUnitPref, rawTemp)
         val conditionDesc = getConditionDescription(weather?.weatherId)
 
         CurrentWeatherResult(
             locationName = getLocationDisplayName(location),
-            temperature = rawTemp,
+            temperature = convertedTemp,
             temperatureUnit = tempUnit,
             conditionDescription = conditionDesc,
             humidity = weather?.humidity ?: 0,
@@ -105,7 +109,8 @@ abstract class BaseWeatherAppFunctionService : AppFunctionService() {
         val weatherForecastDbHelper = WeatherForecastDbHelper.getInstance(this@BaseWeatherAppFunctionService)
         val record = weatherForecastDbHelper.getWeatherForecast(location.id)
 
-        val tempUnit = AppPreference.getTemperatureUnitFromPreferences(this@BaseWeatherAppFunctionService) ?: "°C"
+        val tempUnitPref = AppPreference.getTemperatureUnitFromPreferences(this@BaseWeatherAppFunctionService)
+        val tempUnit = TemperatureUtil.getTemperatureUnit(this@BaseWeatherAppFunctionService, tempUnitPref)
         val forecastList = record?.completeWeatherForecast?.weatherForecastList ?: emptyList()
 
         val numDays = (days ?: 5).coerceIn(1, 14)
@@ -114,9 +119,9 @@ abstract class BaseWeatherAppFunctionService : AppFunctionService() {
         val items = forecastList.take(maxItems).map { df ->
             ForecastItem(
                 timestampEpochSeconds = df.dateTime,
-                temperature = df.temperature,
-                minTemperature = df.temperatureMin,
-                maxTemperature = df.temperatureMax,
+                temperature = TemperatureUtil.getTemperatureInPreferredUnit(tempUnitPref, df.temperature),
+                minTemperature = TemperatureUtil.getTemperatureInPreferredUnit(tempUnitPref, df.temperatureMin),
+                maxTemperature = TemperatureUtil.getTemperatureInPreferredUnit(tempUnitPref, df.temperatureMax),
                 conditionDescription = getConditionDescription(df.weatherId),
                 humidity = df.humidity,
                 windSpeed = df.windSpeed,

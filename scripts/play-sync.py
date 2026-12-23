@@ -456,10 +456,7 @@ def build_service(key_path: Path, timeout: int = 300) -> tuple[Any, dict[str, An
     return service, key_info
 
 
-def print_api_error(exc: Exception, key_info: dict[str, Any], package_name: str) -> None:
-    email = key_info.get("client_email", "<neznámý>")
-    project_id = key_info.get("project_id", "<neznámý>")
-
+def extract_api_error_message(exc: Exception) -> tuple[int | None, str]:
     status = getattr(getattr(exc, "resp", None), "status", None)
     raw_content = getattr(exc, "content", b"")
     message = str(exc)
@@ -469,6 +466,46 @@ def print_api_error(exc: Exception, key_info: dict[str, Any], package_name: str)
             message = err_json.get("error", {}).get("message", message)
         except json.JSONDecodeError:
             message = raw_content.decode("utf-8", errors="replace")
+    return status, message
+
+
+def is_changes_not_sent_for_review_required_error(exc: Exception) -> bool:
+    _, message = extract_api_error_message(exc)
+    lower = message.lower()
+    return "changesnotsentforreview" in lower and (
+        "cannot be sent for review automatically" in lower
+        or "set the query parameter changesnotsentforreview to true" in lower
+    )
+
+
+def validate_edit(
+    service: Any,
+    package_name: str,
+    edit_id: str,
+    not_sent_for_review: bool,
+) -> None:
+    try:
+        service.edits().validate(packageName=package_name, editId=edit_id).execute()
+    except Exception as exc:
+        # edits.validate nepodporuje query parametr changesNotSentForReview=true;
+        # pokud aplikace po zamítnutí vyžaduje ruční odeslání ke kontrole, validate vždy vrátí tuto chybu,
+        # zatímco samotný edits.commit(changesNotSentForReview=True) proběhne v pořádku.
+        if not_sent_for_review and is_changes_not_sent_for_review_required_error(exc):
+            print(
+                yellow(
+                    "  Poznámka: edits.validate nepodporuje changesNotSentForReview=true – "
+                    "ověřím a uložím přímo při commitu."
+                )
+            )
+            return
+        raise
+
+
+def print_api_error(exc: Exception, key_info: dict[str, Any], package_name: str) -> None:
+    email = key_info.get("client_email", "<neznámý>")
+    project_id = key_info.get("project_id", "<neznámý>")
+
+    status, message = extract_api_error_message(exc)
 
     print(red(f"\nChyba Google Play API (HTTP {status}): {message}"))
 
@@ -497,8 +534,17 @@ def print_api_error(exc: Exception, key_info: dict[str, Any], package_name: str)
         print(yellow(f"\nDiagnóza: Aplikace '{package_name}' nebyla pod tímto účtem nalezena."))
         print("  Zkontroluj 'package_name' v play-sync.json a přístup Service Accountu k této aplikaci.")
     elif "changesnotsentforreview" in lower:
-        print(yellow("\nDiagnóza: Google Play vyžaduje ruční odeslání ke kontrole v Play Console."))
-        print("  Spusť příkaz znovu s parametrem: --changes-not-sent-for-review")
+        if "must not be set" in lower or "are sent for review automatically" in lower:
+            print(
+                yellow(
+                    "\nDiagnóza: Pro tuto aplikaci / track Google Play nedovoluje parametr changesNotSentForReview=true."
+                )
+            )
+            print("  Spusť příkaz znovu s --send-for-review (nebo u vydání s --status draft, chceš-li ho nechat jako koncept).")
+            print("  Pokud chceš řídit ruční publikování po schválení, zapni v Play Console 'Spravované publikování'.")
+        else:
+            print(yellow("\nDiagnóza: Google Play vyžaduje ruční odeslání ke kontrole v Play Console."))
+            print("  Spusť příkaz znovu s parametrem: --changes-not-sent-for-review")
     elif "invalid_grant" in lower or "jwt" in lower:
         print(yellow("\nDiagnóza: Klíč v keys.json je neplatný, smazaný nebo je rozhozený systémový čas."))
         print(f"  Zkontroluj klíče účtu {email} v:")
@@ -639,6 +685,14 @@ def cmd_check(args: argparse.Namespace, package_name: str, key_path: Path) -> in
     return 0
 
 
+def resolve_changes_not_sent_for_review(args: argparse.Namespace, cfg: dict[str, Any]) -> bool:
+    if getattr(args, "send_for_review", False):
+        return False
+    if getattr(args, "changes_not_sent_for_review", False):
+        return True
+    return bool(cfg.get("changes_not_sent_for_review", False))
+
+
 def sync_edit(
     args: argparse.Namespace,
     package_name: str,
@@ -646,6 +700,7 @@ def sync_edit(
     local: LocalStoreData,
     selected: set[str] | None,
     apply_changes: bool,
+    cfg: dict[str, Any],
 ) -> int:
     sync_text = not args.images_only
     sync_images = not args.text_only
@@ -825,9 +880,11 @@ def sync_edit(
             edit_id = None
             return 0
 
+        not_sent_for_review = resolve_changes_not_sent_for_review(args, cfg)
+
         # Validate edit server-side with Google Play
         print(f"\nOvěřuji změny proti Google Play API (edits.validate)...")
-        service.edits().validate(packageName=package_name, editId=edit_id).execute()
+        validate_edit(service, package_name, edit_id, not_sent_for_review)
         print(green("Google Play API validace proběhla úspěšně."))
 
         if not apply_changes:
@@ -837,7 +894,12 @@ def sync_edit(
             return 0
 
         if not args.yes:
-            answer = input(f"\nOpravdu nahrát tyto změny do Google Play pro {package_name}? [y/N]: ")
+            review_note = (
+                "uložit do Přehledu publikování (neodesílat ke kontrole)"
+                if not_sent_for_review
+                else "nahrát a rovnou odeslat ke kontrole"
+            )
+            answer = input(f"\nOpravdu {review_note} pro {package_name}? [y/N]: ")
             if answer.strip().lower() not in ("y", "yes", "a", "ano"):
                 service.edits().delete(packageName=package_name, editId=edit_id).execute()
                 edit_id = None
@@ -845,11 +907,18 @@ def sync_edit(
                 return 0
 
         commit_kwargs: dict[str, Any] = {"packageName": package_name, "editId": edit_id}
-        if args.changes_not_sent_for_review:
+        if not_sent_for_review:
             commit_kwargs["changesNotSentForReview"] = True
         service.edits().commit(**commit_kwargs).execute()
         edit_id = None
-        print(green("\nHotovo! Změny byly úspěšně odeslány do Google Play."))
+        if not_sent_for_review:
+            print(
+                green(
+                    "\nHotovo! Změny jsou uložené v Google Play Console (Přehled publikování → Odeslat změny ke kontrole)."
+                )
+            )
+        else:
+            print(green("\nHotovo! Změny byly úspěšně odeslány do Google Play ke kontrole."))
         return 0
 
     except Exception as exc:
@@ -1169,9 +1238,17 @@ def cmd_release(
     default_lang = read_first_existing(metadata_dir, ("default-language.txt", "defaultLanguage")) or "en-GB"
     release_notes = parse_release_notes(args.notes, args.with_whatsnew, metadata_dir, default_lang)
 
+    not_sent_for_review = resolve_changes_not_sent_for_review(args, cfg)
+    review_mode_label = (
+        "ručně v Play Console (changesNotSentForReview=true)"
+        if not_sent_for_review
+        else "automaticky ihned po commitu"
+    )
+
     print(bold(f"\nRELEASE {'(DRY-RUN)' if args.dry_run else ''} – {package_name}"))
     print(f"  Track:         {cyan(track)}")
     print(f"  Status:        {bold(status)}" + (f" ({int(args.user_fraction * 100)}%)" if args.user_fraction else ""))
+    print(f"  Kontrola:      {review_mode_label}")
     print(f"  AAB:           {aab_path} ({aab_mb:.2f} MB)")
     print(f"  Podpis:        {green(signer_info) if is_signed else red(signer_info)}")
     print(f"  Mapping (R8):  {mapping_path if mapping_path else '(nenalezen / přeskočen)'}")
@@ -1263,18 +1340,26 @@ def cmd_release(
         ).execute()
 
         print("Ověřuji edit proti Google Play API (edits.validate)...")
-        service.edits().validate(packageName=package_name, editId=edit_id).execute()
+        validate_edit(service, package_name, edit_id, not_sent_for_review)
 
         commit_kwargs: dict[str, Any] = {"packageName": package_name, "editId": edit_id}
-        if args.changes_not_sent_for_review:
+        if not_sent_for_review:
             commit_kwargs["changesNotSentForReview"] = True
         service.edits().commit(**commit_kwargs).execute()
         edit_id = None
-        print(
-            green(
-                f"\nHotovo! versionCode={version_code} byl úspěšně nahrán do tracku '{track}' (status={status})."
+        if not_sent_for_review:
+            print(
+                green(
+                    f"\nHotovo! versionCode={version_code} byl nahrán do tracku '{track}' (status={status}) "
+                    "a čeká v Play Console v Přehledu publikování na odeslání ke kontrole."
+                )
             )
-        )
+        else:
+            print(
+                green(
+                    f"\nHotovo! versionCode={version_code} byl úspěšně nahrán do tracku '{track}' (status={status})."
+                )
+            )
         return 0
     except Exception as exc:
         print_api_error(exc, key_info, package_name)
@@ -1339,7 +1424,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_push.add_argument(
         "--changes-not-sent-for-review",
         action="store_true",
-        help="Nastaví changesNotSentForReview=true při commitu.",
+        help="Uloží změny do Přehledu publikování bez odeslání ke kontrole (changesNotSentForReview=true).",
+    )
+    p_push.add_argument(
+        "--send-for-review",
+        action="store_true",
+        help="Odešle změny rovnou ke kontrole (přepíše changes_not_sent_for_review z play-sync.json).",
     )
 
     p_pull = sub.add_parser("pull", parents=[common], help="Stáhne živá metadata z Google Play na disk.")
@@ -1376,7 +1466,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_rel.add_argument(
         "--changes-not-sent-for-review",
         action="store_true",
-        help="Nastaví changesNotSentForReview=true při commitu.",
+        help="Uloží vydání do Přehledu publikování bez odeslání ke kontrole (changesNotSentForReview=true).",
+    )
+    p_rel.add_argument(
+        "--send-for-review",
+        action="store_true",
+        help="Odešle vydání rovnou ke kontrole (přepíše changes_not_sent_for_review z play-sync.json).",
     )
     p_rel.add_argument(
         "--allow-debug-signed",
@@ -1431,10 +1526,10 @@ def main() -> int:
             return cmd_check(args, package_name, key_path)
         if args.command == "diff":
             local = load_local_metadata(metadata_dir, layout_cfg, locale_map)
-            return sync_edit(args, package_name, key_path, local, selected, apply_changes=False)
+            return sync_edit(args, package_name, key_path, local, selected, apply_changes=False, cfg=cfg)
         if args.command == "push":
             local = load_local_metadata(metadata_dir, layout_cfg, locale_map)
-            return sync_edit(args, package_name, key_path, local, selected, apply_changes=True)
+            return sync_edit(args, package_name, key_path, local, selected, apply_changes=True, cfg=cfg)
         if args.command == "pull":
             return cmd_pull(args, package_name, key_path, metadata_dir, layout_cfg, selected)
         if args.command == "tracks":
