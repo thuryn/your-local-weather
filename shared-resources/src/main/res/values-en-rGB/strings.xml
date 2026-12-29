@@ -5,4 +5,25 @@
     <string name="label_current_city" tools:ignore="MissingTranslation">Current city</string>
     <string name="label_choose_city" tools:ignore="MissingTranslation">Choose city</string>
     <string name="alertDialog_voice_disclaimer_title" tools:ignore="MissingTranslation">Text and guidance translations</string>
+    <string name="alertDialog_voice_disclaimer_message" tools:ignore="MissingTranslation">This app has voice guidance by way of text translations and voice commands courtesy of volunteers at https://hosted.weblate.org/projects/your-local-weather. The app dev cannot guarantee they are correct - you accept this by using the app. To use it you need TTS (Text-to-speech) installed and guidance turned on in the settings, where you can set your own voice commands.</string>
+    <string name="alertDialog_weather_changed_title" tools:ignore="MissingTranslation">Weather provider changed</string>
+    <string name="alertDialog_weather_changed_message" tools:ignore="MissingTranslation">This application uses Open-Meteo (https://open-meteo.com) as its weather source, as openweathermap.org ended its free service in June 2024.</string>
+    <string name="alertDialog_mls_service_title" tools:ignore="MissingTranslation">Mozilla location service limitation</string>
+    <string name="alertDialog_mls_service_message" tools:ignore="MissingTranslation">Access to the Mozilla location service expired as of 1/3/2020. The app is forced to use the Andorid system for location coordinates discovery. The address is still resolved by Nominatim. Please consider this when using the app.</string>
+    <string name="alertDialog_android_10_permissions_title" tools:ignore="MissingTranslation">Android 10 permission changes</string>
+    <string name="alertDialog_android_10_permissions_message" tools:ignore="MissingTranslation">Starting from Android 10, fine-grained access to location is needed to get info about the connected GSM/LTE network. Grant permission to fetch location in the background too (if you want your location all the time).</string>
+    <string name="alertDialog_battery_optimization_title" tools:ignore="MissingTranslation">Battery optimisation</string>
+    <string name="alertDialog_battery_optimization_message" tools:ignore="MissingTranslation">The app will ask you to turn off battery optimisation to update location, weather or track location by accelerometer in the background.</string>
+    <string name="alertDialog_battery_optimization_proceed" tools:ignore="MissingTranslation">Proceed</string>
+    <string name="alertDialog_battery_optimization_cancel" tools:ignore="MissingTranslation">Cancel</string>
+    <string name="alertDialog_location_permission_title" tools:ignore="MissingTranslation">Location and Permission Settings</string>
+    <string name="alertDialog_background_location_permission_title" tools:ignore="MissingTranslation">Application require background location permission</string>
+    <string name="alertDialog_background_location_permission_message" tools:ignore="MissingTranslation">The application requires background location permission to get the weather by location where you actually are. If you agree you should select the option on the next screen:</string>
+    <string name="alertDialog_location_permission_message_location_phone_settings" tools:ignore="MissingTranslation">The app is set to update location. Access to it is needed. Go to device settings and switch the location on or switch app location updates off.</string>
+    <string name="alertDialog_location_permission_message_location_gps_permission" tools:ignore="MissingTranslation">The app needs permission to update location using GPS.</string>
+    <string name="alertDialog_location_permission_message_location_network_permission" tools:ignore="MissingTranslation">The app needs a permission to update location by Wi-Fi and GSM networks.</string>
+    <string name="alertDialog_location_permission_message_location_phone_permission" tools:ignore="MissingTranslation">Permission to read information from the device is needed to update location using Wi-Fi and GSM networks. This fetches info about which GSM base stations the device is connected to.</string>
+    <string name="alertDialog_location_permission_positiveButton_settings" tools:ignore="MissingTranslation">Device settings</string>
+    <string name="alertDialog_location_permission_positiveButton_permissions" tools:ignore="MissingTranslation">Request permissions</string>
+    <string name="alertDialog_location_permission_negativeButton" tools:ignore="MissingTranslation">Cancel</string>
 </resources>
