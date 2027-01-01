@@ -37,8 +37,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -55,6 +57,8 @@ import androidx.compose.ui.unit.dp
 import org.thosp.yourlocalweather.R
 import org.thosp.yourlocalweather.model.CurrentWeatherDbHelper
 import org.thosp.yourlocalweather.ui.theme.WeatherTheme
+import org.thosp.yourlocalweather.utils.SolarPhase
+import org.thosp.yourlocalweather.utils.SolarTwilightUtil
 import org.thosp.yourlocalweather.utils.Utils
 import kotlin.math.PI
 import kotlin.math.cos
@@ -406,15 +410,24 @@ fun DaylightArcCard(
     sunsetSec: Long,
     sunriseFormatted: String,
     sunsetFormatted: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    civilDawnSec: Long? = null,
+    civilDuskSec: Long? = null,
+    civilDawnFormatted: String = "—",
+    civilDuskFormatted: String = "—",
+    isContinuousTwilight: Boolean = false
 ) {
     val colors = WeatherTheme.colors
     val nowSec = System.currentTimeMillis() / 1000L
-    val daylightProgress = remember(sunriseSec, sunsetSec, nowSec) {
-        if (sunsetSec <= sunriseSec) 0.5f
-        else ((nowSec - sunriseSec).toFloat() / (sunsetSec - sunriseSec).toFloat()).coerceIn(0f, 1f)
+    val curveState = remember(sunriseSec, sunsetSec, civilDawnSec, civilDuskSec, nowSec) {
+        SolarTwilightUtil.computeSolarCurveState(
+            nowSec = nowSec,
+            sunriseSec = sunriseSec,
+            sunsetSec = sunsetSec,
+            civilDawnSec = civilDawnSec,
+            civilDuskSec = civilDuskSec
+        )
     }
-    val isDaytime = sunriseSec > 0 && sunsetSec > sunriseSec && nowSec in sunriseSec..sunsetSec
 
     WeatherCard(
         modifier = modifier,
@@ -449,60 +462,217 @@ fun DaylightArcCard(
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(64.dp)
+                .height(if (curveState.hasTwilightWings) 88.dp else 66.dp)
         ) {
-            val padX = 24.dp.toPx()
-            val arcWidth = size.width - padX * 2
-            val arcHeight = (size.height - 14.dp.toPx()) * 2f
-            val topLeft = Offset(padX, 8.dp.toPx())
+            val padX = 18.dp.toPx()
+            val curveWidth = size.width - padX * 2f
+            val topY = 12.dp.toPx()
+            val bottomY = size.height - 10.dp.toPx()
+            val hasValidSun = sunriseSec > 0L && sunsetSec > sunriseSec
 
-            // Horizon line
-            drawLine(
-                color = colors.border,
-                start = Offset(padX - 8.dp.toPx(), size.height - 6.dp.toPx()),
-                end = Offset(size.width - padX + 8.dp.toPx(), size.height - 6.dp.toPx()),
-                strokeWidth = 1.dp.toPx(),
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f))
-            )
+            if (curveState.hasTwilightWings) {
+                val wingRad = SolarTwilightUtil.TWILIGHT_WING_RAD
+                val wingDepthRatio = sin(wingRad).toFloat()
+                val amplitude = (bottomY - topY) / (1f + wingDepthRatio)
+                val horizonY = topY + amplitude
+                val srFrac = curveState.sunriseFraction
+                val ssFrac = curveState.sunsetFraction
 
-            // Full track arc
-            drawArc(
-                color = colors.border,
-                startAngle = 180f,
-                sweepAngle = 180f,
-                useCenter = false,
-                topLeft = topLeft,
-                size = Size(arcWidth, arcHeight),
-                style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
-            )
+                fun pointAt(u: Float): Offset {
+                    val theta = -wingRad + u.toDouble() * (PI + 2.0 * wingRad)
+                    val x = padX + curveWidth * u
+                    val y = horizonY - amplitude * sin(theta).toFloat()
+                    return Offset(x, y)
+                }
 
-            // Lit progress arc
-            if (sunriseSec > 0 && sunsetSec > sunriseSec) {
-                val sweep = 180f * daylightProgress
-                drawArc(
-                    brush = Brush.horizontalGradient(
-                        listOf(colors.gold.copy(alpha = 0.6f), colors.gold, colors.coral)
+                fun buildSegmentPath(uStart: Float, uEnd: Float, steps: Int = 40): Path {
+                    val path = Path()
+                    if (uEnd <= uStart) return path
+                    val startPt = pointAt(uStart)
+                    path.moveTo(startPt.x, startPt.y)
+                    for (i in 1..steps) {
+                        val u = uStart + (uEnd - uStart) * (i.toFloat() / steps)
+                        val pt = pointAt(u)
+                        path.lineTo(pt.x, pt.y)
+                    }
+                    return path
+                }
+
+                // Subtle civil twilight band below horizon
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            colors.indigo.copy(alpha = if (colors.isDark) 0.14f else 0.10f),
+                            colors.indigo.copy(alpha = 0.02f)
+                        ),
+                        startY = horizonY,
+                        endY = bottomY
                     ),
+                    topLeft = Offset(padX - 6.dp.toPx(), horizonY),
+                    size = Size(curveWidth + 12.dp.toPx(), bottomY - horizonY)
+                )
+
+                // Soft warm glow under daylight arch above horizon
+                val daylightFill = buildSegmentPath(srFrac, ssFrac, steps = 48).apply {
+                    val ssPt = pointAt(ssFrac)
+                    val srPt = pointAt(srFrac)
+                    lineTo(ssPt.x, horizonY)
+                    lineTo(srPt.x, horizonY)
+                    close()
+                }
+                drawPath(
+                    path = daylightFill,
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            colors.gold.copy(alpha = if (colors.isDark) 0.15f else 0.12f),
+                            colors.gold.copy(alpha = 0.01f)
+                        ),
+                        startY = topY,
+                        endY = horizonY
+                    )
+                )
+
+                // Horizon line (0°)
+                drawLine(
+                    color = colors.border,
+                    start = Offset(padX - 8.dp.toPx(), horizonY),
+                    end = Offset(size.width - padX + 8.dp.toPx(), horizonY),
+                    strokeWidth = 1.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f))
+                )
+
+                // Civil twilight reference line (-6°)
+                drawLine(
+                    color = colors.indigo.copy(alpha = 0.30f),
+                    start = Offset(padX - 4.dp.toPx(), bottomY),
+                    end = Offset(size.width - padX + 4.dp.toPx(), bottomY),
+                    strokeWidth = 0.8.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 6f))
+                )
+
+                val trackStroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+                val litStroke = Stroke(width = 3.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+
+                // Base tracks: twilight wings (indigo) + daylight arch (border)
+                drawPath(
+                    path = buildSegmentPath(0f, srFrac, steps = 16),
+                    color = colors.indigo.copy(alpha = 0.38f),
+                    style = trackStroke
+                )
+                drawPath(
+                    path = buildSegmentPath(srFrac, ssFrac, steps = 48),
+                    color = colors.border,
+                    style = trackStroke
+                )
+                drawPath(
+                    path = buildSegmentPath(ssFrac, 1f, steps = 16),
+                    color = colors.indigo.copy(alpha = 0.38f),
+                    style = trackStroke
+                )
+
+                // Lit progress along curve
+                val p = curveState.progress
+                if (p > 0f) {
+                    val leftEnd = p.coerceAtMost(srFrac)
+                    if (leftEnd > 0f) {
+                        drawPath(
+                            path = buildSegmentPath(0f, leftEnd, steps = 16),
+                            color = colors.indigo,
+                            style = litStroke
+                        )
+                    }
+                    if (p > srFrac) {
+                        val dayEnd = p.coerceAtMost(ssFrac)
+                        drawPath(
+                            path = buildSegmentPath(srFrac, dayEnd, steps = 48),
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(colors.gold.copy(alpha = 0.7f), colors.gold, colors.coral),
+                                startX = pointAt(srFrac).x,
+                                endX = pointAt(ssFrac).x
+                            ),
+                            style = litStroke
+                        )
+                    }
+                    if (p > ssFrac) {
+                        drawPath(
+                            path = buildSegmentPath(ssFrac, p, steps = 16),
+                            brush = Brush.horizontalGradient(
+                                colors = listOf(colors.coral, colors.indigo),
+                                startX = pointAt(ssFrac).x,
+                                endX = pointAt(1f).x
+                            ),
+                            style = litStroke
+                        )
+                    }
+                }
+
+                // Event markers: dawn, sunrise, sunset, dusk
+                drawCircle(color = colors.indigo, radius = 3.dp.toPx(), center = pointAt(0f))
+                drawCircle(color = colors.gold, radius = 3.5.dp.toPx(), center = pointAt(srFrac))
+                drawCircle(color = colors.coral, radius = 3.5.dp.toPx(), center = pointAt(ssFrac))
+                drawCircle(color = colors.indigo, radius = 3.dp.toPx(), center = pointAt(1f))
+
+                // Current sun position marker
+                val sunPos = pointAt(p)
+                val sunColor = when (curveState.phase) {
+                    SolarPhase.DAYTIME -> colors.gold
+                    SolarPhase.MORNING_TWILIGHT -> colors.indigo
+                    SolarPhase.EVENING_TWILIGHT -> colors.coral
+                    SolarPhase.BEFORE_DAWN, SolarPhase.AFTER_DUSK -> colors.textMuted
+                }
+                drawCircle(color = sunColor.copy(alpha = 0.25f), radius = 10.5.dp.toPx(), center = sunPos)
+                drawCircle(color = sunColor, radius = 5.5.dp.toPx(), center = sunPos)
+            } else {
+                val arcWidth = curveWidth
+                val arcHeight = (size.height - 16.dp.toPx()) * 2f
+                val topLeft = Offset(padX, 8.dp.toPx())
+                val horizonY = size.height - 8.dp.toPx()
+
+                drawLine(
+                    color = colors.border,
+                    start = Offset(padX - 8.dp.toPx(), horizonY),
+                    end = Offset(size.width - padX + 8.dp.toPx(), horizonY),
+                    strokeWidth = 1.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f))
+                )
+
+                drawArc(
+                    color = colors.border,
                     startAngle = 180f,
-                    sweepAngle = sweep,
+                    sweepAngle = 180f,
                     useCenter = false,
                     topLeft = topLeft,
                     size = Size(arcWidth, arcHeight),
-                    style = Stroke(width = 3.5.dp.toPx(), cap = StrokeCap.Round)
+                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
                 )
 
-                // Sun dot along ellipse
-                val angleRad = PI * (1.0 - daylightProgress)
-                val cx = padX + arcWidth / 2f + (arcWidth / 2f) * cos(angleRad).toFloat()
-                val cy = topLeft.y + arcHeight / 2f - (arcHeight / 2f) * sin(angleRad).toFloat()
-                val sunColor = if (isDaytime) colors.gold else colors.textMuted
-                drawCircle(color = sunColor.copy(alpha = 0.25f), radius = 11.dp.toPx(), center = Offset(cx, cy))
-                drawCircle(color = sunColor, radius = 5.5.dp.toPx(), center = Offset(cx, cy))
+                if (hasValidSun) {
+                    val daylightProgress = curveState.progress
+                    val sweep = 180f * daylightProgress
+                    drawArc(
+                        brush = Brush.horizontalGradient(
+                            listOf(colors.gold.copy(alpha = 0.6f), colors.gold, colors.coral)
+                        ),
+                        startAngle = 180f,
+                        sweepAngle = sweep,
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = Size(arcWidth, arcHeight),
+                        style = Stroke(width = 3.5.dp.toPx(), cap = StrokeCap.Round)
+                    )
+
+                    val angleRad = PI * (1.0 - daylightProgress)
+                    val cx = padX + arcWidth / 2f + (arcWidth / 2f) * cos(angleRad).toFloat()
+                    val cy = topLeft.y + arcHeight / 2f - (arcHeight / 2f) * sin(angleRad).toFloat()
+                    val sunColor = if (curveState.phase == SolarPhase.DAYTIME) colors.gold else colors.textMuted
+                    drawCircle(color = sunColor.copy(alpha = 0.25f), radius = 10.5.dp.toPx(), center = Offset(cx, cy))
+                    drawCircle(color = sunColor, radius = 5.5.dp.toPx(), center = Offset(cx, cy))
+                }
             }
         }
 
@@ -513,11 +683,22 @@ fun DaylightArcCard(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(horizontalAlignment = Alignment.Start) {
-                Text(
-                    text = stringResource(R.string.label_sunrise),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.textMuted
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .clip(CircleShape)
+                            .background(colors.gold)
+                    )
+                    Text(
+                        text = stringResource(R.string.label_sunrise),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.textMuted
+                    )
+                }
                 Text(
                     text = sunriseFormatted.ifBlank { "—" },
                     style = MaterialTheme.typography.titleMedium,
@@ -526,17 +707,103 @@ fun DaylightArcCard(
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = stringResource(R.string.label_sunset),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.textMuted
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.label_sunset),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.textMuted
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .clip(CircleShape)
+                            .background(colors.coral)
+                    )
+                }
                 Text(
                     text = sunsetFormatted.ifBlank { "—" },
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
                     fontWeight = FontWeight.Bold
                 )
+            }
+        }
+
+        if (curveState.hasTwilightWings || isContinuousTwilight) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Surface(
+                color = colors.insetBg,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, colors.border),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 9.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(colors.indigo)
+                        )
+                        Text(
+                            text = stringResource(R.string.label_civil_twilight),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.indigo,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    if (isContinuousTwilight) {
+                        Text(
+                            text = stringResource(R.string.label_continuous_twilight),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textPrimary,
+                            fontWeight = FontWeight.Medium
+                        )
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(horizontalAlignment = Alignment.Start) {
+                                Text(
+                                    text = stringResource(R.string.label_civil_dawn),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.textMuted
+                                )
+                                Text(
+                                    text = civilDawnFormatted.ifBlank { "—" },
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = colors.textPrimary,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    text = stringResource(R.string.label_civil_dusk),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.textMuted
+                                )
+                                Text(
+                                    text = civilDuskFormatted.ifBlank { "—" },
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = colors.textPrimary,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }

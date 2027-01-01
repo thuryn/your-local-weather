@@ -701,6 +701,10 @@
     <string name="nav_tab_more" tools:ignore="MissingTranslation">Více</string>
     <string name="label_uv_index" tools:ignore="MissingTranslation">UV index</string>
     <string name="label_daylight" tools:ignore="MissingTranslation">Sluneční svit</string>
+    <string name="label_civil_twilight" tools:ignore="MissingTranslation">Občanský soumrak</string>
+    <string name="label_civil_dawn" tools:ignore="MissingTranslation">Svítání</string>
+    <string name="label_civil_dusk" tools:ignore="MissingTranslation">Soumrak</string>
+    <string name="label_continuous_twilight" tools:ignore="MissingTranslation">Nepřetržitý soumrak</string>
     <string name="label_current_conditions" tools:ignore="MissingTranslation">Aktuální podmínky</string>
     <string name="label_forecast_preview" tools:ignore="MissingTranslation">Výhled počasí</string>
     <string name="label_see_all" tools:ignore="MissingTranslation">Zobrazit vše</string>

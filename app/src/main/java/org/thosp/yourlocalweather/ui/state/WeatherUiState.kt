@@ -13,6 +13,7 @@ import org.thosp.yourlocalweather.utils.ApiKeys
 import org.thosp.yourlocalweather.utils.AppPreference
 import org.thosp.yourlocalweather.utils.ForecastUtil
 import org.thosp.yourlocalweather.utils.PreferenceUtil
+import org.thosp.yourlocalweather.utils.SolarTwilightUtil
 import org.thosp.yourlocalweather.utils.TemperatureUtil
 import org.thosp.yourlocalweather.utils.Utils
 import java.text.SimpleDateFormat
@@ -65,6 +66,11 @@ data class CurrentWeatherUiModel(
     val sunsetText: String,
     val sunriseSec: Long,
     val sunsetSec: Long,
+    val civilDawnText: String = "—",
+    val civilDuskText: String = "—",
+    val civilDawnSec: Long? = null,
+    val civilDuskSec: Long? = null,
+    val isContinuousTwilight: Boolean = false,
     val mainScreenForecastMode: String,
     val forecastPreviewDays: List<ForecastPreviewDayUiModel>,
     val fontBasedIconSet: Boolean,
@@ -383,6 +389,22 @@ object WeatherDataLoader {
         val pressureWithUnit = AppPreference.getPressureWithUnit(context, weather.pressure.toDouble(), pressureUnitPref, locale)
         val sunrise = Utils.unixTimeToFormatTime(context, weather.sunrise, timeStyle, locale)
         val sunset = Utils.unixTimeToFormatTime(context, weather.sunset, timeStyle, locale)
+        val effectiveLat = if (location.latitude != 0.0 || location.longitude != 0.0) {
+            location.latitude
+        } else {
+            weather.lat.toDouble()
+        }
+        val civilTwilight = SolarTwilightUtil.calculateCivilTwilight(
+            latitudeDeg = effectiveLat,
+            sunriseSec = weather.sunrise,
+            sunsetSec = weather.sunset
+        )
+        val civilDawn = civilTwilight.civilDawnSec?.let {
+            Utils.unixTimeToFormatTime(context, it, timeStyle, locale)
+        } ?: "—"
+        val civilDusk = civilTwilight.civilDuskSec?.let {
+            Utils.unixTimeToFormatTime(context, it, timeStyle, locale)
+        } ?: "—"
         val tempWithUnit = TemperatureUtil.getTemperatureWithUnit(
             context, weather, location.latitude, weatherRecord.lastUpdatedTime, tempTypePref, tempUnitPref, locale
         ) ?: "—"
@@ -442,6 +464,11 @@ object WeatherDataLoader {
             sunsetText = sunset,
             sunriseSec = weather.sunrise,
             sunsetSec = weather.sunset,
+            civilDawnText = civilDawn,
+            civilDuskText = civilDusk,
+            civilDawnSec = civilTwilight.civilDawnSec,
+            civilDuskSec = civilTwilight.civilDuskSec,
+            isContinuousTwilight = civilTwilight.isContinuousTwilight,
             mainScreenForecastMode = mainScreenForecastMode,
             forecastPreviewDays = previewDays,
             fontBasedIconSet = fontBasedIconSet,

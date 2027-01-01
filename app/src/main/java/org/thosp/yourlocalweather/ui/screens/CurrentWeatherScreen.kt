@@ -227,7 +227,12 @@ fun CurrentWeatherScreen(
                         sunriseSec = weather.sunriseSec,
                         sunsetSec = weather.sunsetSec,
                         sunriseFormatted = weather.sunriseText,
-                        sunsetFormatted = weather.sunsetText
+                        sunsetFormatted = weather.sunsetText,
+                        civilDawnSec = weather.civilDawnSec,
+                        civilDuskSec = weather.civilDuskSec,
+                        civilDawnFormatted = weather.civilDawnText,
+                        civilDuskFormatted = weather.civilDuskText,
+                        isContinuousTwilight = weather.isContinuousTwilight
                     )
                 }
             }

@@ -763,6 +763,10 @@
     <string name="nav_tab_more" tools:ignore="MissingTranslation">More</string>
     <string name="label_uv_index" tools:ignore="MissingTranslation">UV Index</string>
     <string name="label_daylight" tools:ignore="MissingTranslation">Daylight</string>
+    <string name="label_civil_twilight" tools:ignore="MissingTranslation">Civil twilight</string>
+    <string name="label_civil_dawn" tools:ignore="MissingTranslation">Dawn</string>
+    <string name="label_civil_dusk" tools:ignore="MissingTranslation">Dusk</string>
+    <string name="label_continuous_twilight" tools:ignore="MissingTranslation">Continuous twilight</string>
     <string name="label_current_conditions" tools:ignore="MissingTranslation">Current Conditions</string>
     <string name="label_forecast_preview" tools:ignore="MissingTranslation">Upcoming Forecast</string>
     <string name="label_see_all" tools:ignore="MissingTranslation">See all</string>

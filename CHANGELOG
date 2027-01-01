@@ -1,3 +1,7 @@
+7.2.0
+Added civil twilight (dawn and dusk, 6° below horizon) calculation, infographic curve below the horizon, and times to the main daylight card, including high-latitude continuous twilight handling.
+Updated translations (including English UK).
+
 7.1.1
 Explicitly request metric units from Open-Meteo and defensively normalize incoming API units (°F/K, wind speed, rain/snow) in the parser.
 Fixed temperature unit conversion for Wear OS sync, Android AppFunctions, voice announcements (TTS), and hourly forecast +/- signs.
